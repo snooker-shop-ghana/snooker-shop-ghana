@@ -17,6 +17,7 @@ header{background:var(--green);color:white;padding:17px 5%;display:flex;align-it
 nav{display:flex;gap:17px;align-items:center;flex-wrap:wrap}
 nav a{color:white;text-decoration:none;font-size:14px}
 button{cursor:pointer;border:0;border-radius:8px;padding:12px 16px;font-weight:bold}
+button:disabled{opacity:.6;cursor:not-allowed}
 .primary{background:var(--gold);color:#17251d}
 .secondary{background:var(--green);color:white}
 .hero{padding:65px 6%;background:linear-gradient(110deg,rgba(5,24,15,.95),rgba(16,45,32,.72)),url('https://mander.blob.core.windows.net/stock/22390-1-medium.jpg?v=63844890116843') center/cover;color:white}
@@ -56,6 +57,7 @@ select,input,textarea{width:100%;padding:13px;border:1px solid #ccd3cd;border-ra
 footer{background:var(--dark);color:white;padding:30px 5%;text-align:center;line-height:1.7}
 footer a{color:var(--gold)}
 #message{margin:12px 0;font-weight:bold;line-height:1.5}
+#shopMessage{margin:12px 0;font-weight:bold;line-height:1.5}
 @media(max-width:700px){.checkout-grid{grid-template-columns:1fr}.hero{padding:48px 6%}nav{width:100%}}
 </style>
 </head>
@@ -97,6 +99,7 @@ footer a{color:var(--gold)}
       <option value="Accessories">Accessories</option>
     </select>
   </div>
+  <div id="shopMessage"></div>
   <div class="grid" id="productGrid"></div>
 </section>
 
@@ -184,81 +187,164 @@ const SUPABASE_URL = "https://fimnexjtfljfkslcycsy.supabase.co";
 const SUPABASE_KEY = "sb_publishable_u1zEF_shvOXpJL-e7TyRCA_zfpe-3Sv";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const products = [
- {id:1,name:"4FT Complete Snooker Table Set",category:"Table Sets",gh:2170,ng:280000,image:"https://mander.blob.core.windows.net/stock/22390-1-medium.jpg?v=63844890116843",desc:"Compact table set with cues, balls and basic accessories."},
- {id:2,name:"6FT Complete Snooker Table Set",category:"Table Sets",gh:4200,ng:540000,image:"https://www.toysrus.pt/medias/?context=bWFzdGVyfHByb2R1Y3RfaW1hZ2VzfDE5MTY5M3xpbWFnZS9qcGVnfGFEYzBMMmcyTnk4eE1ERTVNelV6T1RneU5UWTVOQXw2NjkzOWExYmJhMjM1ZWMyNjQ1M2MyNzE5MjA2MGQ5ZTRmYTMwYmFiYWRjZTE2YjIzNzRiYWVhYTUwZmNjYmI2",desc:"Home-use table set with playing accessories."},
- {id:3,name:"7FT Complete Snooker Table Set",category:"Table Sets",gh:7999,ng:1030000,image:"https://eastsportsghana.com/wp-content/uploads/2025/08/7ft-pool-table.jpg",desc:"Large table package. Confirm exact model and delivery."},
- {id:4,name:"Professional Snooker Table Package",category:"Table Sets",gh:10500,ng:1350000,image:"https://nassausportsng.com/cdn/shop/products/SAM_1159_1024x1024.JPG?v=1773691816",desc:"Snooker table package with playing accessories."},
- {id:5,name:"Premium Billiards Table Set",category:"Table Sets",gh:12500,ng:1600000,image:"https://assets.kogan.com/images/ksports/SPO-K8008C/6-08922f931e-txi6bcg.jpg?auto=webp&bg-color=fff&canvas=1200%2C800&dpr=1&enable=upscale&fit=bounds&height=800&quality=90&width=1200",desc:"Premium-style table package. Confirm specifications."},
- {id:6,name:"Complete Club Snooker Setup",category:"Table Sets",gh:15000,ng:1950000,image:"https://www.sureshotbilliards.com/_next/image?q=70&url=https%3A%2F%2Fcdn.dotcomdesign.com%2Fsure-shot-billiards--darts%2Fbilliards-accessories.jpg%3F2025-12-12T12%3A34%3A00.297Z&w=1920",desc:"A full playing setup for clubs and recreation spaces."},
- {id:7,name:"Professional Snooker Cue",category:"Accessories",gh:350,ng:45000,image:"https://blattbilliards.com/cdn/shop/files/Pearson-Diamond-Play-Kit-03-768x768.jpg?v=1728495024",desc:"Cue stick for practice and regular play."},
- {id:8,name:"Snooker Ball Set",category:"Accessories",gh:450,ng:58000,image:"https://www.competitiveedgeproducts.com/assets/images/Billiard%20Balls%20Pool%20Table.jpg",desc:"Ball set. Confirm the correct size for your table."},
- {id:9,name:"Cue and Ball Starter Package",category:"Accessories",gh:650,ng:84000,image:"https://www.toysrus.pt/medias/?context=bWFzdGVyfHByb2R1Y3RfaW1hZ2VzfDE5MTY5M3xpbWFnZS9qcGVnfGFEYzBMMmcyTnk4eE1ERTVNelV6T1RneU5UWTVOQXw2NjkzOWExYmJhMjM1ZWMyNjQ1M2MyNzE5MjA2MGQ5ZTRmYTMwYmFiYWRjZTE2YjIzNzRiYWVhYTUwZmNjYmI2",desc:"Starter accessories for new players."},
- {id:10,name:"Snooker Cue Rack",category:"Accessories",gh:280,ng:36000,image:"https://cpdean.com/cdn/shop/files/thumbnail_IMG_3416.jpg?v=1726672864",desc:"Keep your cues organised and protected."},
- {id:11,name:"Snooker Table Accessory Kit",category:"Accessories",gh:550,ng:71000,image:"https://www.sureshotbilliards.com/_next/image?q=70&url=https%3A%2F%2Fcdn.dotcomdesign.com%2Fsure-shot-billiards--darts%2Fbilliards-accessories.jpg%3F2025-12-12T12%3A34%3A00.297Z&w=1920",desc:"Includes essential playing and table-care accessories."},
- {id:12,name:"Cue Chalk and Brush Pack",category:"Accessories",gh:120,ng:16000,image:"https://cpdean.com/cdn/shop/files/thumbnail_IMG_3416.jpg?v=1726672864",desc:"Basic care accessories for your snooker equipment."}
-];
-
+let products = [];
 let cart = [];
 
-function country(){return document.getElementById("country").value;}
-function currency(){return country()==="Nigeria"?"₦":"GH₵";}
-function money(amount){return currency()+Number(amount).toLocaleString("en",{maximumFractionDigits:2});}
-function price(p){return country()==="Nigeria"?p.ng:p.gh;}
+function escapeHTML(value){
+ return String(value ?? "").replace(/[&<>"']/g,function(char){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char];
+ });
+}
+
+function inferCategory(name){
+ const n=String(name||"").toLowerCase();
+ if(n.includes("table") || n.includes("club setup") || n.includes("billiard")){
+  return "Table Sets";
+ }
+ return "Accessories";
+}
+
+function country(){
+ return document.getElementById("country").value;
+}
+
+function currency(){
+ return country()==="Nigeria"?"₦":"GH₵";
+}
+
+function money(amount){
+ return currency()+Number(amount||0).toLocaleString("en",{maximumFractionDigits:2});
+}
+
+function price(p){
+ return country()==="Nigeria"?Number(p.ng_price||0):Number(p.gh_price||0);
+}
+
+async function loadProducts(){
+ const message=document.getElementById("shopMessage");
+ const grid=document.getElementById("productGrid");
+
+ message.textContent="Loading products...";
+ grid.innerHTML="";
+
+ try{
+  const {data,error}=await db.rpc("get_shop_products");
+
+  if(error)throw error;
+
+  products=(data||[]).map(p=>({
+   id:String(p.id),
+   name:p.name||"Snooker Product",
+   gh_price:Number(p.gh_price||0),
+   ng_price:Number(p.ng_price||0),
+   image_url:p.image_url||"",
+   description:p.description||"Contact us for product details.",
+   category:inferCategory(p.name)
+  }));
+
+  if(!products.length){
+   message.textContent="Our product catalogue is currently empty. Please check again soon.";
+   return;
+  }
+
+  message.textContent="";
+  renderProducts();
+  renderCart();
+
+ }catch(error){
+  console.error("Product loading error:",error);
+  message.textContent="We could not load the products. Please refresh the page or contact ziddrisu341@gmail.com.";
+ }
+}
 
 function renderProducts(){
  const cat=document.getElementById("category").value;
  const list=products.filter(p=>cat==="All"||p.category===cat);
- document.getElementById("productGrid").innerHTML=list.map(p=>`
+ const grid=document.getElementById("productGrid");
+
+ if(!list.length){
+  grid.innerHTML="<p>No products are available in this category yet.</p>";
+  return;
+ }
+
+ grid.innerHTML=list.map(p=>`
  <article class="product">
    <div class="product-image">
-    <img src="${p.image}" alt="${p.name}" loading="lazy" onerror="this.onerror=null;this.src='https://placehold.co/600x400/102d20/ffffff?text=Snooker+Equipment'">
+    <img src="${escapeHTML(p.image_url)}" alt="${escapeHTML(p.name)}" loading="lazy" onerror="this.onerror=null;this.src='https://placehold.co/600x400/102d20/ffffff?text=Snooker+Equipment'">
     <span class="delivery-badge">🚚 24-HOUR DELIVERY*</span>
    </div>
    <div class="product-body">
-    <h3>${p.name}</h3>
-    <p>${p.desc}</p>
+    <h3>${escapeHTML(p.name)}</h3>
+    <p>${escapeHTML(p.description)}</p>
     <div class="price">${money(price(p))}</div>
-    <button class="primary" onclick="orderNow(${p.id})">ORDER NOW</button>
+    <button class="primary" onclick="orderNow('${escapeHTML(p.id)}')">ORDER NOW</button>
    </div>
  </article>`).join("");
 }
 
 function orderNow(id){
- const item=cart.find(x=>x.id===id);
+ const product=products.find(p=>p.id===String(id));
+ if(!product)return;
+
+ const item=cart.find(x=>x.id===String(id));
  if(item)item.qty++;
- else cart.push({id,qty:1});
+ else cart.push({id:String(id),qty:1});
+
  renderCart();
  document.getElementById("checkout").scrollIntoView({behavior:"smooth"});
 }
 
 function changeQty(id,change){
- const item=cart.find(x=>x.id===id);
+ const item=cart.find(x=>x.id===String(id));
  if(!item)return;
+
  item.qty+=change;
- if(item.qty<=0)cart=cart.filter(x=>x.id!==id);
+ if(item.qty<=0)cart=cart.filter(x=>x.id!==String(id));
+
  renderCart();
 }
 
 function total(){
- return cart.reduce((sum,item)=>sum+price(products.find(p=>p.id===item.id))*item.qty,0);
+ return cart.reduce((sum,item)=>{
+  const p=products.find(x=>x.id===item.id);
+  return sum+(p?price(p)*item.qty:0);
+ },0);
 }
 
 function renderCart(){
  document.getElementById("cartCount").textContent=cart.reduce((s,x)=>s+x.qty,0);
+
  const area=document.getElementById("cartItems");
- if(!cart.length)area.innerHTML="Your cart is empty.";
- else area.innerHTML=cart.map(item=>{
-  const p=products.find(x=>x.id===item.id);
-  return `<div class="cart-row"><div><strong>${p.name}</strong><br><small>${money(price(p))} each</small></div><div class="qty"><button type="button" onclick="changeQty(${p.id},-1)">−</button>${item.qty}<button type="button" onclick="changeQty(${p.id},1)">+</button></div></div>`;
- }).join("");
+ const validCart=cart.filter(item=>products.some(p=>p.id===item.id));
+
+ if(!validCart.length){
+  area.innerHTML="Your cart is empty.";
+ }else{
+  area.innerHTML=validCart.map(item=>{
+   const p=products.find(x=>x.id===item.id);
+   return `<div class="cart-row">
+    <div><strong>${escapeHTML(p.name)}</strong><br><small>${money(price(p))} each</small></div>
+    <div class="qty">
+     <button type="button" onclick="changeQty('${escapeHTML(p.id)}',-1)">−</button>
+     ${item.qty}
+     <button type="button" onclick="changeQty('${escapeHTML(p.id)}',1)">+</button>
+    </div>
+   </div>`;
+  }).join("");
+ }
+
  document.getElementById("cartTotal").textContent="Total: "+money(total());
 }
 
-function clearCart(){cart=[];renderCart();}
+function clearCart(){
+ cart=[];
+ renderCart();
+}
 
 function updatePrices(){
- renderProducts();renderCart();showPaymentInstructions();
+ renderProducts();
+ renderCart();
+ showPaymentInstructions();
  document.getElementById("deliveryCountry").value=country();
 }
 
@@ -269,6 +355,7 @@ function syncCountry(){
 
 function showPaymentInstructions(){
  const el=document.getElementById("paymentInstructions");
+
  if(country()==="Ghana"){
   el.innerHTML="<strong>Ghana — Telecel Cash</strong><br>Account name: Joycelyn Obeng<br>Number: 0501101288<br><br>Please wait for order confirmation before paying. After payment, enter your transaction reference. Your order is manually checked.";
  }else{
@@ -278,19 +365,36 @@ function showPaymentInstructions(){
 
 document.getElementById("orderForm").addEventListener("submit",async function(e){
  e.preventDefault();
+
  const msg=document.getElementById("message");
  const btn=document.getElementById("placeOrder");
- if(!cart.length){msg.textContent="Please add a product to your cart first.";return;}
- const selectedCountry=country();
- if(document.getElementById("deliveryCountry").value!==selectedCountry){
-  msg.textContent="Please make sure your selected country matches your delivery country.";return;
+
+ if(!cart.length){
+  msg.textContent="Please add a product to your cart first.";
+  return;
  }
+
+ const selectedCountry=country();
+
+ if(document.getElementById("deliveryCountry").value!==selectedCountry){
+  msg.textContent="Please make sure your selected country matches your delivery country.";
+  return;
+ }
+
  const orderTotal=total();
+
+ if(orderTotal<=0){
+  msg.textContent="Your order total is invalid. Please check your cart.";
+  return;
+ }
+
  const orderCurrency=selectedCountry==="Nigeria"?"NGN":"GHS";
+
  const itemSummary=cart.map(item=>{
   const p=products.find(x=>x.id===item.id);
-  return `${p.name} x ${item.qty}`;
- }).join(" | ");
+  return p?`${p.name} x ${item.qty}`:"";
+ }).filter(Boolean).join(" | ");
+
  const quantity=cart.reduce((s,x)=>s+x.qty,0);
  const paymentMethod=selectedCountry==="Ghana"?"Telecel Cash":"Nigeria transfer — instructions to be confirmed";
  const reference=document.getElementById("paymentReference").value.trim();
@@ -314,29 +418,40 @@ document.getElementById("orderForm").addEventListener("submit",async function(e)
   customer_note:document.getElementById("customerNote").value.trim()
  };
 
- btn.disabled=true;btn.textContent="SUBMITTING ORDER...";
+ btn.disabled=true;
+ btn.textContent="SUBMITTING ORDER...";
  msg.textContent="Submitting your order...";
+
  try{
   const {data,error}=await db.from("orders").insert([order]).select("id").single();
+
   if(error)throw error;
+
   const orderId=data?.id||"Submitted";
+
   msg.textContent="Thank you! Your order has been submitted successfully. Order number: "+String(orderId)+". Your payment is pending manual verification. We will contact you using the details provided.";
-  cart=[];renderCart();
+
+  cart=[];
+  renderCart();
   document.getElementById("orderForm").reset();
+
   document.getElementById("country").value=selectedCountry;
   document.getElementById("deliveryCountry").value=selectedCountry;
+
   showPaymentInstructions();
+
  }catch(error){
   console.error(error);
   msg.textContent="We could not submit your order: "+(error.message||"Please try again or contact ziddrisu341@gmail.com.");
  }finally{
-  btn.disabled=false;btn.textContent="SUBMIT ORDER";
+  btn.disabled=false;
+  btn.textContent="SUBMIT ORDER";
  }
 });
 
-renderProducts();
-renderCart();
 showPaymentInstructions();
+renderCart();
+loadProducts();
 </script>
 </body>
 </html>
