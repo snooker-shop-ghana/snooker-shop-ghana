@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#10251b">
-<title>SNOOKER SHOP GHANA | Admin</title>
+<title>SNOOKER SHOP | Admin Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
@@ -51,13 +51,12 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <body>
 
 <header>
-<h2>🎱 SNOOKER SHOP GHANA</h2>
+<h2>🎱 SNOOKER SHOP</h2>
 <p>Administrator Control Panel</p>
 </header>
 
 <div class="container">
 
-<!-- PIN LOGIN -->
 <div id="login" class="panel">
 <h3>🔐 Admin PIN Login</h3>
 <p class="muted">Enter your administrator PIN to access your dashboard.</p>
@@ -67,7 +66,6 @@ maxlength="4" placeholder="Enter 4-digit PIN" autocomplete="off">
 <p id="loginMsg" class="muted"></p>
 </div>
 
-<!-- DASHBOARD -->
 <div id="dashboard" class="hidden">
 
 <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
@@ -98,8 +96,8 @@ Account name: <strong>Joycelyn Obeng</strong></p>
 
 <section id="overview" class="tab">
 <div class="panel">
-<h3>Welcome, Admin!</h3>
-<p>Manage customer orders, verify payments and update deliveries.</p>
+<h3>Welcome to SNOOKER SHOP!</h3>
+<p>Manage customer orders, verify payments and update deliveries for Ghana and Nigeria.</p>
 <button class="action primary" onclick="loadAll()">REFRESH DASHBOARD</button>
 <div id="overviewOrders"></div>
 </div>
@@ -199,7 +197,6 @@ async function rpc(name,args){
  return data;
 }
 
-// PIN LOGIN
 async function login(){
  const pin=document.getElementById('pin').value.trim();
  const btn=document.getElementById('loginBtn');
@@ -214,7 +211,6 @@ async function login(){
  message('Checking your PIN...');
 
  try{
-  // The PIN is checked by the protected database function.
   const data=await rpc('admin_get_orders',{p_pin:pin});
 
   adminPin=pin;
@@ -251,7 +247,6 @@ document.getElementById('pin').addEventListener('keydown',e=>{
  if(e.key==='Enter')login();
 });
 
-// NAVIGATION
 function showTab(id,button){
  document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));
  document.getElementById(id).classList.remove('hidden');
@@ -264,7 +259,6 @@ function showTab(id,button){
  if(id==='customers')loadCustomers();
 }
 
-// LOAD EVERYTHING
 async function loadAll(){
  await Promise.all([
   loadOrders(),
@@ -273,7 +267,6 @@ async function loadAll(){
  ]);
 }
 
-// ORDERS
 async function loadOrders(){
  const box=document.getElementById('ordersList');
  box.textContent='Loading orders...';
@@ -381,7 +374,6 @@ function renderOrders(){
  });
 }
 
-// UPDATE PAYMENT OR DELIVERY STATUS
 async function updateOrder(id,paymentStatus,orderStatus){
  const promptText=paymentStatus==='approved'
   ?'Have you confirmed that the money actually arrived in your Telecel Cash account?'
@@ -407,7 +399,6 @@ async function updateOrder(id,paymentStatus,orderStatus){
  }
 }
 
-// PRODUCTS
 async function loadProducts(){
  const box=document.getElementById('productsList');
  box.textContent='Loading products...';
@@ -497,7 +488,6 @@ async function deleteProduct(id){
  }
 }
 
-// CUSTOMERS
 async function loadCustomers(){
  const box=document.getElementById('customersList');
  box.textContent='Loading customers...';
