@@ -1,0 +1,292 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10251b">
+<title>SNOOKER SHOP GHANA | Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--green:#10251b;--green2:#193b2a;--gold:#d6ad55;--bg:#f3f5f2;--white:#fff;--red:#d94747}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:#23352b}
+header{background:var(--green);color:white;padding:20px}
+header h2{margin:0;color:var(--gold)}
+header p{margin:7px 0 0;font-size:13px}
+.container{padding:18px;max-width:1100px;margin:auto}
+h3{color:var(--green2)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.stat,.panel{background:white;padding:17px;border-radius:12px;margin-bottom:15px;box-shadow:0 2px 8px #0000000b}
+.stat small{color:#777}
+.stat strong{display:block;font-size:25px;margin-top:8px;color:var(--green)}
+nav{display:flex;gap:8px;overflow-x:auto;padding:12px 0}
+nav button{white-space:nowrap;border:0;padding:12px 15px;border-radius:8px;background:#e3e9e3;color:var(--green);font-weight:bold}
+nav button.active{background:var(--green);color:white}
+input,select,textarea{width:100%;padding:12px;margin:7px 0 13px;border:1px solid #ddd;border-radius:8px;font-size:14px}
+button{cursor:pointer}
+.action{border:0;border-radius:7px;padding:10px 13px;font-weight:bold;margin:3px}
+.primary{background:var(--green);color:white}
+.approve{background:#e1f5e8;color:#16743b}
+.reject{background:#ffe7e7;color:#b32626}
+.delete{background:#ffe7e7;color:#b32626}
+.item{border:1px solid #eee;padding:13px;border-radius:9px;margin:10px 0}
+.item strong{color:var(--green)}
+.muted{font-size:12px;color:#777;line-height:1.6}
+.tag{display:inline-block;padding:5px 8px;border-radius:5px;background:#eee;font-size:11px;margin:5px 0}
+.hidden{display:none}
+#login{max-width:420px;margin:50px auto}
+#login button{width:100%;padding:13px}
+.notice{background:#fff5d9;padding:12px;border-radius:8px;font-size:13px;margin:12px 0}
+@media(min-width:650px){.grid{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+
+<header>
+<h2>🎱 SNOOKER SHOP GHANA</h2>
+<p>Administrator Control Panel</p>
+</header>
+
+<div class="container">
+
+<div id="login" class="panel">
+<h3>Admin Login</h3>
+<input id="email" type="email" placeholder="Admin email">
+<input id="password" type="password" placeholder="Password">
+<button class="action primary" onclick="login()">LOGIN</button>
+<p id="loginMsg" class="muted"></p>
+</div>
+
+<div id="dashboard" class="hidden">
+
+<div style="display:flex;justify-content:space-between;align-items:center">
+<h3>Dashboard Overview</h3>
+<button class="action reject" onclick="logout()">Logout</button>
+</div>
+
+<div class="grid">
+<div class="stat"><small>Total Orders</small><strong id="totalOrders">0</strong></div>
+<div class="stat"><small>Pending Payments</small><strong id="pendingPayments">0</strong></div>
+<div class="stat"><small>Approved Payments</small><strong id="approvedPayments">0</strong></div>
+<div class="stat"><small>Total Products</small><strong id="totalProducts">0</strong></div>
+</div>
+
+<nav>
+<button class="active" onclick="showTab('overview',this)">Overview</button>
+<button onclick="showTab('orders',this)">Orders</button>
+<button onclick="showTab('products',this)">Products</button>
+<button onclick="showTab('customers',this)">Customers</button>
+</nav>
+
+<section id="overview" class="tab">
+<div class="panel">
+<h3>Welcome, Admin!</h3>
+<p>Manage your snooker shop orders, products and payments here.</p>
+<button class="action primary" onclick="loadAll()">Refresh Dashboard</button>
+<div id="overviewOrders"></div>
+</div>
+</section>
+
+<section id="orders" class="tab hidden">
+<div class="panel">
+<h3>Customer Orders</h3>
+<div id="ordersList">Loading orders...</div>
+</div>
+</section>
+
+<section id="products" class="tab hidden">
+<div class="panel">
+<h3>Add New Product</h3>
+<input id="productName" placeholder="Product name">
+<input id="productPrice" type="number" min="0" placeholder="Price in GH₵">
+<input id="productImage" placeholder="Product image URL">
+<textarea id="productDescription" placeholder="Product description"></textarea>
+<button class="action primary" onclick="addProduct()">ADD PRODUCT</button>
+</div>
+<div class="panel">
+<h3>Product Catalogue</h3>
+<div id="productsList">Loading products...</div>
+</div>
+</section>
+
+<section id="customers" class="tab hidden">
+<div class="panel">
+<h3>Customers</h3>
+<div id="customersList">Loading customers...</div>
+</div>
+</section>
+
+</div>
+</div>
+
+<script>
+// ADD YOUR SUPABASE PROJECT DETAILS HERE
+const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
+const SUPABASE_ANON_KEY = "YOUR_SUPABASE_PUBLISHABLE_KEY";
+
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+
+let currentUser=null;
+
+async function login(){
+ const email=document.getElementById('email').value.trim();
+ const password=document.getElementById('password').value;
+ const msg=document.getElementById('loginMsg');
+ msg.textContent="Signing in...";
+ const {data,error}=await db.auth.signInWithPassword({email,password});
+ if(error){msg.textContent=error.message;return;}
+ currentUser=data.user;
+ await checkAdmin();
+}
+
+async function checkAdmin(){
+ const {data,error}=await db.from('profiles')
+ .select('role').eq('id',currentUser.id).single();
+
+ if(error||data?.role!=='admin'){
+ await db.auth.signOut();
+ document.getElementById('loginMsg').textContent="Access denied. Admin account required.";
+ return;
+ }
+ document.getElementById('login').classList.add('hidden');
+ document.getElementById('dashboard').classList.remove('hidden');
+ loadAll();
+}
+
+async function logout(){
+ await db.auth.signOut();
+ location.reload();
+}
+
+function showTab(id,button){
+ document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));
+ document.getElementById(id).classList.remove('hidden');
+ document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+ button.classList.add('active');
+}
+
+async function loadAll(){
+ await Promise.all([loadOrders(),loadProducts(),loadCustomers()]);
+}
+
+async function loadOrders(){
+ const box=document.getElementById('ordersList');
+ const {data,error}=await db.from('orders').select('*').order('created_at',{ascending:false});
+ if(error){box.textContent="Orders error: "+error.message;return;}
+
+ const orders=data||[];
+ document.getElementById('totalOrders').textContent=orders.length;
+ document.getElementById('pendingPayments').textContent=orders.filter(x=>x.payment_status==='pending').length;
+ document.getElementById('approvedPayments').textContent=orders.filter(x=>x.payment_status==='approved').length;
+
+ box.innerHTML=orders.length?'':'No orders yet.';
+ document.getElementById('overviewOrders').innerHTML='<h3>Recent Orders</h3>'+orders.slice(0,5).map(x=>`
+ <div class="item"><strong>${escapeHTML(x.customer_name||'Customer')}</strong>
+ <p class="muted">Order: ${escapeHTML(x.id)}<br>Amount: GH₵${Number(x.total_amount||0).toFixed(2)}<br>Payment: ${escapeHTML(x.payment_status||'pending')}</p></div>`).join('');
+
+ orders.forEach(x=>{
+ const el=document.createElement('div');
+ el.className='item';
+ el.innerHTML=`
+ <strong>${escapeHTML(x.customer_name||'Customer')}</strong>
+ <p class="muted">Order ID: ${escapeHTML(x.id)}<br>
+ Email: ${escapeHTML(x.customer_email||'Not provided')}<br>
+ Phone: ${escapeHTML(x.customer_phone||'Not provided')}<br>
+ Product: ${escapeHTML(x.product_name||'Not provided')}<br>
+ Quantity: ${Number(x.quantity||1)}<br>
+ Total: GH₵${Number(x.total_amount||0).toFixed(2)}<br>
+ Payment method: ${escapeHTML(x.payment_method||'Telecel Cash')}<br>
+ Payment status: ${escapeHTML(x.payment_status||'pending')}<br>
+ Order status: ${escapeHTML(x.order_status||'pending')}<br>
+ Reference: ${escapeHTML(x.payment_reference||'Not provided')}</p>
+ <button class="action approve" onclick="updateOrder('${x.id}','approved')">Approve Payment</button>
+ <button class="action reject" onclick="updateOrder('${x.id}','rejected')">Reject Payment</button>
+ <select id="status-${x.id}">
+ <option value="pending">Pending</option>
+ <option value="processing">Processing</option>
+ <option value="shipped">Shipped</option>
+ <option value="delivered">Delivered</option>
+ <option value="cancelled">Cancelled</option>
+ </select>
+ <button class="action primary" onclick="updateStatus('${x.id}')">Update Order</button>`;
+ box.appendChild(el);
+ });
+}
+
+async function updateOrder(id,status){
+ if(!confirm('Are you sure you want to mark this payment '+status+'?'))return;
+ const {error}=await db.from('orders').update({payment_status:status}).eq('id',id);
+ if(error){alert(error.message);return;}
+ alert('Payment status updated.');
+ loadOrders();
+}
+
+async function updateStatus(id){
+ const status=document.getElementById('status-'+id).value;
+ const {error}=await db.from('orders').update({order_status:status}).eq('id',id);
+ if(error){alert(error.message);return;}
+ alert('Order status updated.');
+ loadOrders();
+}
+
+async function loadProducts(){
+ const box=document.getElementById('productsList');
+ const {data,error}=await db.from('products').select('*').order('created_at',{ascending:false});
+ if(error){box.textContent="Products error: "+error.message;return;}
+ document.getElementById('totalProducts').textContent=(data||[]).length;
+ box.innerHTML='';
+ (data||[]).forEach(p=>{
+ const el=document.createElement('div');
+ el.className='item';
+ el.innerHTML=`<strong>${escapeHTML(p.name)}</strong>
+ <p class="muted">Price: GH₵${Number(p.price||0).toFixed(2)}<br>${escapeHTML(p.description||'')}</p>
+ <button class="action delete" onclick="deleteProduct('${p.id}')">Delete Product</button>`;
+ box.appendChild(el);
+ });
+ if(!data?.length)box.textContent="No products added yet.";
+}
+
+async function addProduct(){
+ const name=document.getElementById('productName').value.trim();
+ const price=Number(document.getElementById('productPrice').value);
+ const image_url=document.getElementById('productImage').value.trim();
+ const description=document.getElementById('productDescription').value.trim();
+ if(!name||!Number.isFinite(price)||price<=0){alert('Enter a product name and valid price.');return;}
+ const {error}=await db.from('products').insert([{name,price,image_url,description}]);
+ if(error){alert(error.message);return;}
+ alert('Product added successfully.');
+ ['productName','productPrice','productImage','productDescription'].forEach(id=>document.getElementById(id).value='');
+ loadProducts();
+}
+
+async function deleteProduct(id){
+ if(!confirm('Delete this product?'))return;
+ const {error}=await db.from('products').delete().eq('id',id);
+ if(error){alert(error.message);return;}
+ loadProducts();
+}
+
+async function loadCustomers(){
+ const box=document.getElementById('customersList');
+ const {data,error}=await db.from('profiles').select('*').order('created_at',{ascending:false});
+ if(error){box.textContent="Customers error: "+error.message;return;}
+ box.innerHTML=(data||[]).map(c=>`
+ <div class="item"><strong>${escapeHTML(c.full_name||'Customer')}</strong>
+ <p class="muted">Email: ${escapeHTML(c.email||'Not provided')}<br>
+ Phone: ${escapeHTML(c.phone||'Not provided')}</p></div>`).join('')||'No customers found.';
+}
+
+function escapeHTML(value){
+ return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+db.auth.getSession().then(({data})=>{
+ if(data.session){
+ currentUser=data.session.user;
+ checkAdmin();
+ }
+});
+</script>
+</body>
+</html>
