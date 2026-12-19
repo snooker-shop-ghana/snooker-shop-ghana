@@ -29,6 +29,7 @@ nav button{white-space:nowrap;border:0;padding:12px 15px;border-radius:8px;backg
 nav button.active{background:var(--green);color:white}
 input,select,textarea{width:100%;padding:12px;margin:7px 0 13px;border:1px solid #ddd;border-radius:8px;font-size:14px}
 button{cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
 .action{border:0;border-radius:7px;padding:10px 13px;font-weight:bold;margin:3px}
 .primary{background:var(--green);color:white}
 .approve{background:#e1f5e8;color:#16743b}
@@ -42,6 +43,7 @@ button{cursor:pointer}
 #login button{width:100%;padding:13px}
 .notice{background:#fff5d9;padding:13px;border-radius:8px;font-size:13px;margin:12px 0;line-height:1.6}
 .payment-box{background:#f1f7f2;padding:13px;border-radius:9px;margin:12px 0}
+.status{font-weight:bold;text-transform:uppercase}
 @media(min-width:650px){.grid{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
@@ -55,19 +57,22 @@ button{cursor:pointer}
 
 <div class="container">
 
+<!-- PIN LOGIN -->
 <div id="login" class="panel">
-<h3>Admin Login</h3>
-<input id="email" type="email" placeholder="Admin email">
-<input id="password" type="password" placeholder="Password">
-<button class="action primary" onclick="login()">LOGIN</button>
+<h3>🔐 Admin PIN Login</h3>
+<p class="muted">Enter your administrator PIN to access your dashboard.</p>
+<input id="pin" type="password" inputmode="numeric"
+maxlength="4" placeholder="Enter 4-digit PIN" autocomplete="off">
+<button id="loginBtn" class="action primary" onclick="login()">LOGIN</button>
 <p id="loginMsg" class="muted"></p>
 </div>
 
+<!-- DASHBOARD -->
 <div id="dashboard" class="hidden">
 
 <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
 <h3>Dashboard Overview</h3>
-<button class="action reject" onclick="logout()">Logout</button>
+<button class="action reject" onclick="logout()">LOGOUT</button>
 </div>
 
 <div class="payment-box">
@@ -103,7 +108,7 @@ Account name: <strong>Joycelyn Obeng</strong></p>
 <section id="orders" class="tab hidden">
 <div class="panel">
 <h3>Customer Orders</h3>
-<p class="muted">Check the customer's payment reference and confirm receipt before approving.</p>
+<p class="muted">Check the payment reference and confirm receipt before approving.</p>
 <div id="ordersList">Loading orders...</div>
 </div>
 </section>
@@ -111,16 +116,22 @@ Account name: <strong>Joycelyn Obeng</strong></p>
 <section id="products" class="tab hidden">
 <div class="panel">
 <h3>Add New Product</h3>
+
 <label>Product Name</label>
 <input id="productName" placeholder="Product name">
+
 <label>Price in Ghana cedis</label>
 <input id="productPrice" type="number" min="0" step="0.01" placeholder="Price in GH₵">
+
 <label>Product Image URL</label>
 <input id="productImage" placeholder="Paste image URL">
+
 <label>Description</label>
 <textarea id="productDescription" placeholder="Product description"></textarea>
+
 <button class="action primary" onclick="addProduct()">ADD PRODUCT</button>
 </div>
+
 <div class="panel">
 <h3>Product Catalogue</h3>
 <div id="productsList">Loading products...</div>
@@ -143,71 +154,104 @@ const SUPABASE_ANON_KEY = "sb_publishable_u1zEF_shvOXpJL-e7TyRCA_zfpe-3Sv";
 
 const db = window.supabase.createClient(
  SUPABASE_URL,
- SUPABASE_ANON_KEY
+ SUPABASE_ANON_KEY,
+ {
+  auth:{
+   persistSession:false,
+   autoRefreshToken:false,
+   detectSessionInUrl:false
+  }
+ }
 );
 
-let currentUser = null;
+let adminPin = "";
+let ordersCache = [];
+let productsCache = [];
+let customersCache = [];
 
 function escapeHTML(value){
  return String(value ?? '').replace(/[&<>"']/g,c=>({
- '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  '&':'&amp;',
+  '<':'&lt;',
+  '>':'&gt;',
+  '"':'&quot;',
+  "'":'&#39;'
  }[c]));
 }
 
-function money(value){
- return 'GH₵' + Number(value || 0).toFixed(2);
+function money(value,currency){
+ const amount=Number(value||0);
+ const code=String(currency||'GHS').toUpperCase();
+ const symbol=code==='NGN'?'₦':code==='GHS'?'GH₵':code+' ';
+ return symbol+amount.toLocaleString('en-US',{
+  minimumFractionDigits:2,
+  maximumFractionDigits:2
+ });
 }
 
+function message(text){
+ document.getElementById('loginMsg').textContent=text;
+}
+
+async function rpc(name,args){
+ const {data,error}=await db.rpc(name,args);
+ if(error)throw error;
+ return data;
+}
+
+// PIN LOGIN
 async function login(){
- const email=document.getElementById('email').value.trim();
- const password=document.getElementById('password').value;
- const msg=document.getElementById('loginMsg');
+ const pin=document.getElementById('pin').value.trim();
+ const btn=document.getElementById('loginBtn');
 
- if(!email || !password){
-  msg.textContent='Enter your email and password.';
+ if(!/^\d{4}$/.test(pin)){
+  message('Please enter your four-digit PIN.');
   return;
  }
 
- msg.textContent='Signing in...';
+ btn.disabled=true;
+ btn.textContent='VERIFYING PIN...';
+ message('Checking your PIN...');
 
- const {data,error}=await db.auth.signInWithPassword({email,password});
+ try{
+  // The PIN is checked by the protected database function.
+  const data=await rpc('admin_get_orders',{p_pin:pin});
 
- if(error){
-  msg.textContent=error.message;
-  return;
+  adminPin=pin;
+  ordersCache=data||[];
+
+  document.getElementById('login').classList.add('hidden');
+  document.getElementById('dashboard').classList.remove('hidden');
+  document.getElementById('pin').value='';
+
+  await loadAll();
+
+ }catch(error){
+  adminPin='';
+  message(error.message||'Login failed. Check your PIN.');
+ }finally{
+  btn.disabled=false;
+  btn.textContent='LOGIN';
  }
-
- currentUser=data.user;
- await checkAdmin();
 }
 
-async function checkAdmin(){
- if(!currentUser)return;
+function logout(){
+ adminPin='';
+ ordersCache=[];
+ productsCache=[];
+ customersCache=[];
 
- const {data,error}=await db.from('profiles')
-  .select('role')
-  .eq('id',currentUser.id)
-  .single();
-
- if(error || data?.role !== 'admin'){
-  await db.auth.signOut();
-  currentUser=null;
-  document.getElementById('loginMsg').textContent=
-   'Access denied. This account is not an administrator.';
-  return;
- }
-
- document.getElementById('login').classList.add('hidden');
- document.getElementById('dashboard').classList.remove('hidden');
-
- await loadAll();
+ document.getElementById('dashboard').classList.add('hidden');
+ document.getElementById('login').classList.remove('hidden');
+ document.getElementById('pin').value='';
+ message('You have logged out.');
 }
 
-async function logout(){
- await db.auth.signOut();
- location.reload();
-}
+document.getElementById('pin').addEventListener('keydown',e=>{
+ if(e.key==='Enter')login();
+});
 
+// NAVIGATION
 function showTab(id,button){
  document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));
  document.getElementById(id).classList.remove('hidden');
@@ -220,6 +264,7 @@ function showTab(id,button){
  if(id==='customers')loadCustomers();
 }
 
+// LOAD EVERYTHING
 async function loadAll(){
  await Promise.all([
   loadOrders(),
@@ -228,69 +273,78 @@ async function loadAll(){
  ]);
 }
 
+// ORDERS
 async function loadOrders(){
  const box=document.getElementById('ordersList');
  box.textContent='Loading orders...';
 
- const {data,error}=await db.from('orders')
-  .select('*')
-  .order('created_at',{ascending:false});
+ try{
+  ordersCache=await rpc('admin_get_orders',{p_pin:adminPin})||[];
 
- if(error){
+  document.getElementById('totalOrders').textContent=ordersCache.length;
+
+  document.getElementById('pendingPayments').textContent=
+   ordersCache.filter(x=>x.payment_status==='pending').length;
+
+  document.getElementById('approvedPayments').textContent=
+   ordersCache.filter(x=>x.payment_status==='approved').length;
+
+  document.getElementById('overviewOrders').innerHTML=
+   '<h3>Recent Orders</h3>'+
+   (ordersCache.slice(0,5).map(x=>`
+    <div class="item">
+     <strong>${escapeHTML(x.customer_name||'Customer')}</strong>
+     <p class="muted">
+      Product: ${escapeHTML(x.product_name)}<br>
+      Amount: ${money(x.total_amount,x.currency)}<br>
+      Payment: ${escapeHTML(x.payment_status||'pending')}
+     </p>
+    </div>
+   `).join('')||'<p class="muted">No orders yet.</p>');
+
+  renderOrders();
+
+ }catch(error){
   box.textContent='Orders error: '+error.message;
-  return;
  }
+}
 
- const orders=data||[];
-
- document.getElementById('totalOrders').textContent=orders.length;
- document.getElementById('pendingPayments').textContent=
-  orders.filter(x=>x.payment_status==='pending').length;
- document.getElementById('approvedPayments').textContent=
-  orders.filter(x=>x.payment_status==='approved').length;
-
- document.getElementById('overviewOrders').innerHTML=
-  '<h3>Recent Orders</h3>'+
-  (orders.slice(0,5).map(x=>`
-   <div class="item">
-    <strong>${escapeHTML(x.customer_name||'Customer')}</strong>
-    <p class="muted">
-     Order: ${escapeHTML(x.id)}<br>
-     Amount: ${money(x.total_amount)}<br>
-     Payment: ${escapeHTML(x.payment_status||'pending')}
-    </p>
-   </div>
-  `).join('') || '<p class="muted">No orders yet.</p>');
-
+function renderOrders(){
+ const box=document.getElementById('ordersList');
  box.innerHTML='';
 
- if(!orders.length){
+ if(!ordersCache.length){
   box.textContent='No customer orders yet.';
   return;
  }
 
- orders.forEach(x=>{
+ ordersCache.forEach(x=>{
   const el=document.createElement('div');
   el.className='item';
 
-  const paymentStatus=escapeHTML(x.payment_status||'pending');
-  const orderStatus=escapeHTML(x.order_status||'pending');
+  const paymentStatus=x.payment_status||'pending';
+  const orderStatus=x.order_status||'pending';
 
   el.innerHTML=`
    <strong>${escapeHTML(x.customer_name||'Customer')}</strong>
-   <span class="tag">${paymentStatus.toUpperCase()}</span>
+   <span class="tag">${escapeHTML(paymentStatus.toUpperCase())}</span>
 
    <p class="muted">
     Order ID: ${escapeHTML(x.id)}<br>
     Email: ${escapeHTML(x.customer_email||'Not provided')}<br>
     Phone: ${escapeHTML(x.customer_phone||'Not provided')}<br>
+    Country: ${escapeHTML(x.country||'Not provided')}<br>
     Product: ${escapeHTML(x.product_name||'Not provided')}<br>
     Quantity: ${Number(x.quantity||1)}<br>
-    Total: <strong>${money(x.total_amount)}</strong><br>
-    Payment method: ${escapeHTML(x.payment_method||'Telecel Cash')}<br>
+    Total: <strong>${money(x.total_amount,x.currency)}</strong><br>
+    Currency: ${escapeHTML(x.currency||'GHS')}<br>
+    Payment method: ${escapeHTML(x.payment_method||'Not provided')}<br>
     Payment reference: <strong>${escapeHTML(x.payment_reference||'Not provided')}</strong><br>
-    Payment status: ${paymentStatus}<br>
-    Order status: ${orderStatus}<br>
+    Payment status: ${escapeHTML(paymentStatus)}<br>
+    Order status: ${escapeHTML(orderStatus)}<br>
+    Delivery region: ${escapeHTML(x.delivery_region||'Not provided')}<br>
+    Delivery address: ${escapeHTML(x.delivery_address||'Not provided')}<br>
+    Customer note: ${escapeHTML(x.customer_note||'None')}<br>
     Date: ${escapeHTML(x.created_at||'Not provided')}
    </p>
 
@@ -305,176 +359,167 @@ async function loadOrders(){
     <option value="delivered">Delivered</option>
     <option value="cancelled">Cancelled</option>
    </select>
+
    <button class="action primary" data-action="status">UPDATE ORDER STATUS</button>
   `;
 
-  el.querySelector('.order-status').value=x.order_status||'pending';
+  el.querySelector('.order-status').value=orderStatus;
 
   el.querySelector('[data-action="approve"]').onclick=()=>{
-   updateOrder(x.id,'approved');
+   updateOrder(x.id,'approved',null);
   };
 
   el.querySelector('[data-action="reject"]').onclick=()=>{
-   updateOrder(x.id,'rejected');
+   updateOrder(x.id,'rejected',null);
   };
 
   el.querySelector('[data-action="status"]').onclick=()=>{
-   updateStatus(x.id,el.querySelector('.order-status').value);
+   updateOrder(x.id,null,el.querySelector('.order-status').value);
   };
 
   box.appendChild(el);
  });
 }
 
-async function updateOrder(id,status){
- const message=status==='approved'
-  ?'Have you confirmed that the money arrived in your Telecel Cash account?'
-  :'Are you sure you want to reject this payment?';
+// UPDATE PAYMENT OR DELIVERY STATUS
+async function updateOrder(id,paymentStatus,orderStatus){
+ const promptText=paymentStatus==='approved'
+  ?'Have you confirmed that the money actually arrived in your Telecel Cash account?'
+  :paymentStatus==='rejected'
+  ?'Are you sure you want to reject this payment?'
+  :'Update this delivery status?';
 
- if(!confirm(message))return;
+ if(!confirm(promptText))return;
 
- const {error}=await db.from('orders')
-  .update({payment_status:status})
-  .eq('id',id);
+ try{
+  await rpc('admin_update_order',{
+   p_pin:adminPin,
+   p_order_id:id,
+   p_payment_status:paymentStatus,
+   p_order_status:orderStatus
+  });
 
- if(error){
-  alert('Could not update payment: '+error.message);
-  return;
+  alert('Order updated successfully.');
+  await loadOrders();
+
+ }catch(error){
+  alert('Update failed: '+error.message);
  }
-
- alert('Payment marked as '+status+'.');
- await loadOrders();
 }
 
-async function updateStatus(id,status){
- const {error}=await db.from('orders')
-  .update({order_status:status})
-  .eq('id',id);
-
- if(error){
-  alert('Could not update order: '+error.message);
-  return;
- }
-
- alert('Order status updated.');
- await loadOrders();
-}
-
+// PRODUCTS
 async function loadProducts(){
  const box=document.getElementById('productsList');
  box.textContent='Loading products...';
 
- const {data,error}=await db.from('products')
-  .select('*')
-  .order('created_at',{ascending:false});
+ try{
+  productsCache=await rpc('admin_get_products',{p_pin:adminPin})||[];
 
- if(error){
+  document.getElementById('totalProducts').textContent=productsCache.length;
+  box.innerHTML='';
+
+  productsCache.forEach(p=>{
+   const el=document.createElement('div');
+   el.className='item';
+
+   el.innerHTML=`
+    <strong>${escapeHTML(p.name)}</strong>
+    <p class="muted">
+     Price: ${money(p.price,'GHS')}<br>
+     Description: ${escapeHTML(p.description||'No description')}
+    </p>
+    ${p.image_url?`<p class="muted">Image: ${escapeHTML(p.image_url)}</p>`:''}
+    <button class="action delete">DELETE PRODUCT</button>
+   `;
+
+   el.querySelector('button').onclick=()=>deleteProduct(p.id);
+   box.appendChild(el);
+  });
+
+  if(!productsCache.length)box.textContent='No products added yet.';
+
+ }catch(error){
   box.textContent='Products error: '+error.message;
-  return;
  }
-
- document.getElementById('totalProducts').textContent=(data||[]).length;
- box.innerHTML='';
-
- (data||[]).forEach(p=>{
-  const el=document.createElement('div');
-  el.className='item';
-
-  el.innerHTML=`
-   <strong>${escapeHTML(p.name)}</strong>
-   <p class="muted">
-    Price: ${money(p.price)}<br>
-    ${escapeHTML(p.description||'')}
-   </p>
-   ${p.image_url?`<p class="muted">Image: ${escapeHTML(p.image_url)}</p>`:''}
-   <button class="action delete">DELETE PRODUCT</button>
-  `;
-
-  el.querySelector('button').onclick=()=>deleteProduct(p.id);
-  box.appendChild(el);
- });
-
- if(!data?.length)box.textContent='No products added yet.';
 }
 
 async function addProduct(){
  const name=document.getElementById('productName').value.trim();
  const price=Number(document.getElementById('productPrice').value);
- const image_url=document.getElementById('productImage').value.trim();
+ const image=document.getElementById('productImage').value.trim();
  const description=document.getElementById('productDescription').value.trim();
 
- if(!name || !Number.isFinite(price) || price<=0){
-  alert('Enter a product name and a valid price.');
+ if(!name||!Number.isFinite(price)||price<=0){
+  alert('Enter a product name and valid price.');
   return;
  }
 
- if(image_url && !/^https?:\/\//i.test(image_url)){
-  alert('Please enter a valid image URL starting with https://');
+ if(image&&!/^https?:\/\//i.test(image)){
+  alert('Enter a valid image URL starting with https://');
   return;
  }
 
- const {error}=await db.from('products').insert([{
-  name,price,image_url,description
- }]);
+ try{
+  await rpc('admin_add_product',{
+   p_pin:adminPin,
+   p_name:name,
+   p_price:price,
+   p_image_url:image,
+   p_description:description
+  });
 
- if(error){
+  alert('Product added successfully.');
+
+  ['productName','productPrice','productImage','productDescription']
+   .forEach(id=>document.getElementById(id).value='');
+
+  await loadProducts();
+
+ }catch(error){
   alert('Could not add product: '+error.message);
-  return;
  }
-
- alert('Product added successfully.');
-
- ['productName','productPrice','productImage','productDescription']
-  .forEach(id=>document.getElementById(id).value='');
-
- await loadProducts();
 }
 
 async function deleteProduct(id){
  if(!confirm('Are you sure you want to delete this product?'))return;
 
- const {error}=await db.from('products').delete().eq('id',id);
+ try{
+  await rpc('admin_delete_product',{
+   p_pin:adminPin,
+   p_product_id:id
+  });
 
- if(error){
+  alert('Product deleted successfully.');
+  await loadProducts();
+
+ }catch(error){
   alert('Could not delete product: '+error.message);
-  return;
  }
-
- alert('Product deleted.');
- await loadProducts();
 }
 
+// CUSTOMERS
 async function loadCustomers(){
  const box=document.getElementById('customersList');
  box.textContent='Loading customers...';
 
- const {data,error}=await db.from('profiles')
-  .select('*')
-  .order('created_at',{ascending:false});
+ try{
+  customersCache=await rpc('admin_get_customers',{p_pin:adminPin})||[];
 
- if(error){
+  box.innerHTML=customersCache.map(c=>`
+   <div class="item">
+    <strong>${escapeHTML(c.full_name||'Customer')}</strong>
+    <p class="muted">
+     Email: ${escapeHTML(c.email||'Not provided')}<br>
+     Role: ${escapeHTML(c.role||'customer')}<br>
+     Customer ID: ${escapeHTML(c.id)}
+    </p>
+   </div>
+  `).join('')||'No customers found.';
+
+ }catch(error){
   box.textContent='Customers error: '+error.message;
-  return;
  }
-
- box.innerHTML=(data||[]).map(c=>`
-  <div class="item">
-   <strong>${escapeHTML(c.full_name||'Customer')}</strong>
-   <p class="muted">
-    Email: ${escapeHTML(c.email||'Not provided')}<br>
-    Phone: ${escapeHTML(c.phone||'Not provided')}
-   </p>
-  </div>
- `).join('') || 'No customers found.';
 }
-
-db.auth.getSession().then(async({data,error})=>{
- if(error)return;
- if(data.session){
-  currentUser=data.session.user;
-  await checkAdmin();
- }
-});
 </script>
 </body>
 </html>
