@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,7 +6,6 @@
 <meta name="theme-color" content="#10251b">
 <title>SNOOKER SHOP | Admin Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
 :root{
  --green:#10251b;--green2:#193b2a;--gold:#d6ad55;
@@ -47,53 +45,41 @@ button:disabled{opacity:.55;cursor:not-allowed}
 @media(min-width:650px){.grid{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
-
 <body>
-
 <header>
 <h2>🎱 SNOOKER SHOP</h2>
 <p>Administrator Control Panel</p>
 </header>
-
 <div class="container">
-
 <div id="login" class="panel">
 <h3>🔐 Admin PIN Login</h3>
 <p class="muted">Enter your administrator PIN to access your dashboard.</p>
-<input id="pin" type="password" inputmode="numeric"
-maxlength="4" placeholder="Enter 4-digit PIN" autocomplete="off">
+<input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="Enter 4-digit PIN" autocomplete="off">
 <button id="loginBtn" class="action primary" onclick="login()">LOGIN</button>
 <p id="loginMsg" class="muted"></p>
 </div>
-
 <div id="dashboard" class="hidden">
-
 <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
 <h3>Dashboard Overview</h3>
 <button class="action reject" onclick="logout()">LOGOUT</button>
 </div>
-
 <div class="payment-box">
 <strong>Telecel Cash Payment Account</strong>
-<p>Number: <strong>0501101288</strong><br>
-Account name: <strong>Joycelyn Obeng</strong></p>
+<p>Number: <strong>0501101288</strong><br>Account name: <strong>Joycelyn Obeng</strong></p>
 <p class="muted">Check your Telecel Cash account before approving any payment. Only approve money that has actually arrived.</p>
 </div>
-
 <div class="grid">
 <div class="stat"><small>Total Orders</small><strong id="totalOrders">0</strong></div>
 <div class="stat"><small>Pending Payments</small><strong id="pendingPayments">0</strong></div>
 <div class="stat"><small>Approved Payments</small><strong id="approvedPayments">0</strong></div>
 <div class="stat"><small>Total Products</small><strong id="totalProducts">0</strong></div>
 </div>
-
 <nav>
 <button class="active" onclick="showTab('overview',this)">Overview</button>
 <button onclick="showTab('orders',this)">Orders</button>
 <button onclick="showTab('products',this)">Products</button>
 <button onclick="showTab('customers',this)">Customers</button>
 </nav>
-
 <section id="overview" class="tab">
 <div class="panel">
 <h3>Welcome to SNOOKER SHOP!</h3>
@@ -102,7 +88,6 @@ Account name: <strong>Joycelyn Obeng</strong></p>
 <div id="overviewOrders"></div>
 </div>
 </section>
-
 <section id="orders" class="tab hidden">
 <div class="panel">
 <h3>Customer Orders</h3>
@@ -110,47 +95,36 @@ Account name: <strong>Joycelyn Obeng</strong></p>
 <div id="ordersList">Loading orders...</div>
 </div>
 </section>
-
 <section id="products" class="tab hidden">
 <div class="panel">
 <h3>Add New Product</h3>
-
 <label>Product Name</label>
 <input id="productName" placeholder="Product name">
-
 <label>Price in Ghana cedis</label>
 <input id="productPrice" type="number" min="0" step="0.01" placeholder="Price in GH₵">
-
 <label>Product Image URL</label>
 <input id="productImage" placeholder="Paste image URL">
-
 <label>Description</label>
 <textarea id="productDescription" placeholder="Product description"></textarea>
-
 <button class="action primary" onclick="addProduct()">ADD PRODUCT</button>
 </div>
-
 <div class="panel">
 <h3>Product Catalogue</h3>
 <div id="productsList">Loading products...</div>
 </div>
 </section>
-
 <section id="customers" class="tab hidden">
 <div class="panel">
 <h3>Customers</h3>
 <div id="customersList">Loading customers...</div>
 </div>
 </section>
-
 </div>
 </div>
-
 <script>
-const SUPABASE_URL = "https://fimnexjtfljfkslcycsy.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_u1zEF_shvOXpJL-e7TyRCA_zfpe-3Sv";
-
-const db = window.supabase.createClient(
+const SUPABASE_URL="https://fimnexjtfljfkslcycsy.supabase.co";
+const SUPABASE_ANON_KEY="sb_publishable_u1zEF_shvOXpJL-e7TyRCA_zfpe-3Sv";
+const db=window.supabase.createClient(
  SUPABASE_URL,
  SUPABASE_ANON_KEY,
  {
@@ -161,67 +135,49 @@ const db = window.supabase.createClient(
   }
  }
 );
-
-let adminPin = "";
-let ordersCache = [];
-let productsCache = [];
-let customersCache = [];
-
+let adminPin="";
+let ordersCache=[];
+let productsCache=[];
+let customersCache=[];
 function escapeHTML(value){
- return String(value ?? '').replace(/[&<>"']/g,c=>({
-  '&':'&amp;',
-  '<':'&lt;',
-  '>':'&gt;',
-  '"':'&quot;',
-  "'":'&#39;'
+ return String(value??'').replace(/[&<>"']/g,c=>({
+ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
  }[c]));
 }
-
 function money(value,currency){
  const amount=Number(value||0);
  const code=String(currency||'GHS').toUpperCase();
  const symbol=code==='NGN'?'₦':code==='GHS'?'GH₵':code+' ';
  return symbol+amount.toLocaleString('en-US',{
-  minimumFractionDigits:2,
-  maximumFractionDigits:2
+ minimumFractionDigits:2,maximumFractionDigits:2
  });
 }
-
 function message(text){
  document.getElementById('loginMsg').textContent=text;
 }
-
 async function rpc(name,args){
  const {data,error}=await db.rpc(name,args);
  if(error)throw error;
  return data;
 }
-
 async function login(){
  const pin=document.getElementById('pin').value.trim();
  const btn=document.getElementById('loginBtn');
-
  if(!/^\d{4}$/.test(pin)){
   message('Please enter your four-digit PIN.');
   return;
  }
-
  btn.disabled=true;
  btn.textContent='VERIFYING PIN...';
  message('Checking your PIN...');
-
  try{
   const data=await rpc('admin_get_orders',{p_pin:pin});
-
   adminPin=pin;
   ordersCache=data||[];
-
   document.getElementById('login').classList.add('hidden');
   document.getElementById('dashboard').classList.remove('hidden');
   document.getElementById('pin').value='';
-
   await loadAll();
-
  }catch(error){
   adminPin='';
   message(error.message||'Login failed. Check your PIN.');
@@ -230,58 +186,39 @@ async function login(){
   btn.textContent='LOGIN';
  }
 }
-
 function logout(){
  adminPin='';
  ordersCache=[];
  productsCache=[];
  customersCache=[];
-
  document.getElementById('dashboard').classList.add('hidden');
  document.getElementById('login').classList.remove('hidden');
  document.getElementById('pin').value='';
  message('You have logged out.');
 }
-
 document.getElementById('pin').addEventListener('keydown',e=>{
  if(e.key==='Enter')login();
 });
-
 function showTab(id,button){
  document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));
  document.getElementById(id).classList.remove('hidden');
-
  document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
  button.classList.add('active');
-
  if(id==='orders')loadOrders();
  if(id==='products')loadProducts();
  if(id==='customers')loadCustomers();
 }
-
 async function loadAll(){
- await Promise.all([
-  loadOrders(),
-  loadProducts(),
-  loadCustomers()
- ]);
+ await Promise.all([loadOrders(),loadProducts(),loadCustomers()]);
 }
-
 async function loadOrders(){
  const box=document.getElementById('ordersList');
  box.textContent='Loading orders...';
-
  try{
   ordersCache=await rpc('admin_get_orders',{p_pin:adminPin})||[];
-
   document.getElementById('totalOrders').textContent=ordersCache.length;
-
-  document.getElementById('pendingPayments').textContent=
-   ordersCache.filter(x=>x.payment_status==='pending').length;
-
-  document.getElementById('approvedPayments').textContent=
-   ordersCache.filter(x=>x.payment_status==='approved').length;
-
+  document.getElementById('pendingPayments').textContent=ordersCache.filter(x=>x.payment_status==='pending').length;
+  document.getElementById('approvedPayments').textContent=ordersCache.filter(x=>x.payment_status==='approved').length;
   document.getElementById('overviewOrders').innerHTML=
    '<h3>Recent Orders</h3>'+
    (ordersCache.slice(0,5).map(x=>`
@@ -294,34 +231,26 @@ async function loadOrders(){
      </p>
     </div>
    `).join('')||'<p class="muted">No orders yet.</p>');
-
   renderOrders();
-
  }catch(error){
   box.textContent='Orders error: '+error.message;
  }
 }
-
 function renderOrders(){
  const box=document.getElementById('ordersList');
  box.innerHTML='';
-
  if(!ordersCache.length){
   box.textContent='No customer orders yet.';
   return;
  }
-
  ordersCache.forEach(x=>{
   const el=document.createElement('div');
   el.className='item';
-
   const paymentStatus=x.payment_status||'pending';
   const orderStatus=x.order_status||'pending';
-
   el.innerHTML=`
    <strong>${escapeHTML(x.customer_name||'Customer')}</strong>
    <span class="tag">${escapeHTML(paymentStatus.toUpperCase())}</span>
-
    <p class="muted">
     Order ID: ${escapeHTML(x.id)}<br>
     Email: ${escapeHTML(x.customer_email||'Not provided')}<br>
@@ -340,10 +269,8 @@ function renderOrders(){
     Customer note: ${escapeHTML(x.customer_note||'None')}<br>
     Date: ${escapeHTML(x.created_at||'Not provided')}
    </p>
-
    <button class="action approve" data-action="approve">APPROVE PAYMENT</button>
    <button class="action reject" data-action="reject">REJECT PAYMENT</button>
-
    <label>Delivery / Order Status</label>
    <select class="order-status">
     <option value="pending">Pending</option>
@@ -352,67 +279,43 @@ function renderOrders(){
     <option value="delivered">Delivered</option>
     <option value="cancelled">Cancelled</option>
    </select>
-
    <button class="action primary" data-action="status">UPDATE ORDER STATUS</button>
   `;
-
   el.querySelector('.order-status').value=orderStatus;
-
-  el.querySelector('[data-action="approve"]').onclick=()=>{
-   updateOrder(x.id,'approved',null);
-  };
-
-  el.querySelector('[data-action="reject"]').onclick=()=>{
-   updateOrder(x.id,'rejected',null);
-  };
-
-  el.querySelector('[data-action="status"]').onclick=()=>{
-   updateOrder(x.id,null,el.querySelector('.order-status').value);
-  };
-
+  el.querySelector('[data-action="approve"]').onclick=()=>updateOrder(x.id,'approved',null);
+  el.querySelector('[data-action="reject"]').onclick=()=>updateOrder(x.id,'rejected',null);
+  el.querySelector('[data-action="status"]').onclick=()=>updateOrder(x.id,null,el.querySelector('.order-status').value);
   box.appendChild(el);
  });
 }
-
 async function updateOrder(id,paymentStatus,orderStatus){
  const promptText=paymentStatus==='approved'
   ?'Have you confirmed that the money actually arrived in your Telecel Cash account?'
   :paymentStatus==='rejected'
   ?'Are you sure you want to reject this payment?'
   :'Update this delivery status?';
-
  if(!confirm(promptText))return;
-
  try{
   await rpc('admin_update_order',{
-   p_pin:adminPin,
-   p_order_id:id,
-   p_payment_status:paymentStatus,
-   p_order_status:orderStatus
+   p_pin:adminPin,p_order_id:id,
+   p_payment_status:paymentStatus,p_order_status:orderStatus
   });
-
   alert('Order updated successfully.');
   await loadOrders();
-
  }catch(error){
   alert('Update failed: '+error.message);
  }
 }
-
 async function loadProducts(){
  const box=document.getElementById('productsList');
  box.textContent='Loading products...';
-
  try{
   productsCache=await rpc('admin_get_products',{p_pin:adminPin})||[];
-
   document.getElementById('totalProducts').textContent=productsCache.length;
   box.innerHTML='';
-
   productsCache.forEach(p=>{
    const el=document.createElement('div');
    el.className='item';
-
    el.innerHTML=`
     <strong>${escapeHTML(p.name)}</strong>
     <p class="muted">
@@ -422,79 +325,56 @@ async function loadProducts(){
     ${p.image_url?`<p class="muted">Image: ${escapeHTML(p.image_url)}</p>`:''}
     <button class="action delete">DELETE PRODUCT</button>
    `;
-
    el.querySelector('button').onclick=()=>deleteProduct(p.id);
    box.appendChild(el);
   });
-
   if(!productsCache.length)box.textContent='No products added yet.';
-
  }catch(error){
   box.textContent='Products error: '+error.message;
  }
 }
-
 async function addProduct(){
  const name=document.getElementById('productName').value.trim();
  const price=Number(document.getElementById('productPrice').value);
  const image=document.getElementById('productImage').value.trim();
  const description=document.getElementById('productDescription').value.trim();
-
  if(!name||!Number.isFinite(price)||price<=0){
   alert('Enter a product name and valid price.');
   return;
  }
-
  if(image&&!/^https?:\/\//i.test(image)){
   alert('Enter a valid image URL starting with https://');
   return;
  }
-
  try{
   await rpc('admin_add_product',{
-   p_pin:adminPin,
-   p_name:name,
-   p_price:price,
-   p_image_url:image,
-   p_description:description
+   p_pin:adminPin,p_name:name,p_price:price,
+   p_image_url:image,p_description:description
   });
-
   alert('Product added successfully.');
-
-  ['productName','productPrice','productImage','productDescription']
-   .forEach(id=>document.getElementById(id).value='');
-
+  ['productName','productPrice','productImage','productDescription'].forEach(id=>document.getElementById(id).value='');
   await loadProducts();
-
  }catch(error){
   alert('Could not add product: '+error.message);
  }
 }
-
 async function deleteProduct(id){
  if(!confirm('Are you sure you want to delete this product?'))return;
-
  try{
   await rpc('admin_delete_product',{
-   p_pin:adminPin,
-   p_product_id:id
+   p_pin:adminPin,p_product_id:id
   });
-
   alert('Product deleted successfully.');
   await loadProducts();
-
  }catch(error){
   alert('Could not delete product: '+error.message);
  }
 }
-
 async function loadCustomers(){
  const box=document.getElementById('customersList');
  box.textContent='Loading customers...';
-
  try{
   customersCache=await rpc('admin_get_customers',{p_pin:adminPin})||[];
-
   box.innerHTML=customersCache.map(c=>`
    <div class="item">
     <strong>${escapeHTML(c.full_name||'Customer')}</strong>
@@ -505,7 +385,6 @@ async function loadCustomers(){
     </p>
    </div>
   `).join('')||'No customers found.';
-
  }catch(error){
   box.textContent='Customers error: '+error.message;
  }
