@@ -8,7 +8,7 @@
 <title>Snooker Shop Ghana | Snooker Tables & Equipment</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--green:#102d20;--dark:#091b13;--gold:#d6ad55;--cream:#f6f5ef;--white:#fff;--muted:#68746d;--red:#a52d2d}
+:root{--green:#102d20;--dark:#091b13;--gold:#d6ad55;--cream:#f6f5ef;--white:#fff;--muted:#68746d}
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:var(--cream);color:#17251d}
 header{background:var(--green);color:white;padding:17px 5%;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
@@ -32,7 +32,9 @@ select,input,textarea{width:100%;padding:13px;border:1px solid #ccd3cd;border-ra
 .toolbar select{width:auto;min-width:150px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:19px}
 .product{background:white;border-radius:13px;overflow:hidden;box-shadow:0 3px 15px #102d2010;display:flex;flex-direction:column}
-.product img{width:100%;height:190px;object-fit:cover;background:#dfe7df}
+.product-image{height:190px;position:relative;background:#dfe7df}
+.product-image img{width:100%;height:100%;object-fit:cover}
+.delivery-badge{position:absolute;top:12px;left:10px;background:#176b3b;color:white;border-radius:20px;padding:8px 11px;font-size:11px;font-weight:900;box-shadow:0 2px 7px #0004}
 .product-body{padding:16px;display:flex;flex-direction:column;flex:1}
 .product h3{margin:0 0 8px;color:var(--green);font-size:18px}
 .product p{color:var(--muted);font-size:13px;line-height:1.5;flex:1}
@@ -54,7 +56,6 @@ select,input,textarea{width:100%;padding:13px;border:1px solid #ccd3cd;border-ra
 footer{background:var(--dark);color:white;padding:30px 5%;text-align:center;line-height:1.7}
 footer a{color:var(--gold)}
 #message{margin:12px 0;font-weight:bold;line-height:1.5}
-.hidden{display:none}
 @media(max-width:700px){.checkout-grid{grid-template-columns:1fr}.hero{padding:48px 6%}nav{width:100%}}
 </style>
 </head>
@@ -78,12 +79,13 @@ footer a{color:var(--gold)}
 </div>
 
 <div class="notice">
-  <strong>Welcome to Snooker Shop Ghana.</strong> Table prices and delivery arrangements are subject to confirmation before payment. Please do not send money until your order and payment instructions have been confirmed.
+  <strong>Welcome to Snooker Shop Ghana.</strong>
+  24-hour delivery is available only for eligible products and locations, subject to stock and delivery confirmation. For other locations, we will confirm the delivery time after receiving your order. Please wait for payment instructions before sending money.
 </div>
 
 <section id="products">
   <h2 class="section-title">Our Snooker Products</h2>
-  <p class="sub">Choose your equipment and add it to your shopping cart.</p>
+  <p class="sub">Choose your equipment and tap ORDER NOW to begin your order.</p>
   <div class="toolbar">
     <select id="country" onchange="updatePrices()">
       <option value="Ghana">🇬🇭 Ghana — GH₵</option>
@@ -178,12 +180,10 @@ footer a{color:var(--gold)}
 </footer>
 
 <script>
-/* YOUR EXISTING SUPABASE PROJECT */
 const SUPABASE_URL = "https://fimnexjtfljfkslcycsy.supabase.co";
 const SUPABASE_KEY = "sb_publishable_u1zEF_shvOXpJL-e7TyRCA_zfpe-3Sv";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-/* Product prices are initial shop prices. Confirm supplier costs before launch. */
 const products = [
  {id:1,name:"4FT Complete Snooker Table Set",category:"Table Sets",gh:2170,ng:280000,image:"https://mander.blob.core.windows.net/stock/22390-1-medium.jpg?v=63844890116843",desc:"Compact table set with cues, balls and basic accessories."},
  {id:2,name:"6FT Complete Snooker Table Set",category:"Table Sets",gh:4200,ng:540000,image:"https://www.toysrus.pt/medias/?context=bWFzdGVyfHByb2R1Y3RfaW1hZ2VzfDE5MTY5M3xpbWFnZS9qcGVnfGFEYzBMMmcyTnk4eE1ERTVNelV6T1RneU5UWTVOQXw2NjkzOWExYmJhMjM1ZWMyNjQ1M2MyNzE5MjA2MGQ5ZTRmYTMwYmFiYWRjZTE2YjIzNzRiYWVhYTUwZmNjYmI2",desc:"Home-use table set with playing accessories."},
@@ -211,21 +211,27 @@ function renderProducts(){
  const list=products.filter(p=>cat==="All"||p.category===cat);
  document.getElementById("productGrid").innerHTML=list.map(p=>`
  <article class="product">
-   <img src="${p.image}" alt="${p.name}" loading="lazy" onerror="this.onerror=null;this.src='https://placehold.co/600x400/102d20/ffffff?text=Snooker+Equipment'">
+   <div class="product-image">
+    <img src="${p.image}" alt="${p.name}" loading="lazy" onerror="this.onerror=null;this.src='https://placehold.co/600x400/102d20/ffffff?text=Snooker+Equipment'">
+    <span class="delivery-badge">🚚 24-HOUR DELIVERY*</span>
+   </div>
    <div class="product-body">
     <h3>${p.name}</h3>
     <p>${p.desc}</p>
     <div class="price">${money(price(p))}</div>
-    <button class="primary" onclick="addToCart(${p.id})">ADD TO CART</button>
+    <button class="primary" onclick="orderNow(${p.id})">ORDER NOW</button>
    </div>
  </article>`).join("");
 }
-function addToCart(id){
+
+function orderNow(id){
  const item=cart.find(x=>x.id===id);
  if(item)item.qty++;
  else cart.push({id,qty:1});
  renderCart();
+ document.getElementById("checkout").scrollIntoView({behavior:"smooth"});
 }
+
 function changeQty(id,change){
  const item=cart.find(x=>x.id===id);
  if(!item)return;
@@ -233,9 +239,11 @@ function changeQty(id,change){
  if(item.qty<=0)cart=cart.filter(x=>x.id!==id);
  renderCart();
 }
+
 function total(){
  return cart.reduce((sum,item)=>sum+price(products.find(p=>p.id===item.id))*item.qty,0);
 }
+
 function renderCart(){
  document.getElementById("cartCount").textContent=cart.reduce((s,x)=>s+x.qty,0);
  const area=document.getElementById("cartItems");
@@ -246,15 +254,19 @@ function renderCart(){
  }).join("");
  document.getElementById("cartTotal").textContent="Total: "+money(total());
 }
+
 function clearCart(){cart=[];renderCart();}
+
 function updatePrices(){
  renderProducts();renderCart();showPaymentInstructions();
  document.getElementById("deliveryCountry").value=country();
 }
+
 function syncCountry(){
  document.getElementById("country").value=document.getElementById("deliveryCountry").value;
  updatePrices();
 }
+
 function showPaymentInstructions(){
  const el=document.getElementById("paymentInstructions");
  if(country()==="Ghana"){
@@ -308,7 +320,7 @@ document.getElementById("orderForm").addEventListener("submit",async function(e)
   const {data,error}=await db.from("orders").insert([order]).select("id").single();
   if(error)throw error;
   const orderId=data?.id||"Submitted";
-  msg.innerHTML="Thank you! Your order has been submitted successfully. Order number: "+String(orderId)+". Your payment is pending manual verification. We will contact you using the details provided.";
+  msg.textContent="Thank you! Your order has been submitted successfully. Order number: "+String(orderId)+". Your payment is pending manual verification. We will contact you using the details provided.";
   cart=[];renderCart();
   document.getElementById("orderForm").reset();
   document.getElementById("country").value=selectedCountry;
