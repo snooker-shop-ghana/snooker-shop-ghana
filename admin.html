@@ -47,6 +47,24 @@ label{font-size:13px;font-weight:bold}
 hr{border:0;border-top:1px solid #edf0ed;margin:13px 0}
 #loginBox{max-width:400px;margin:65px auto}
 footer{text-align:center;padding:25px;color:#718078;font-size:12px}
+
+/* NEW ORDER NOTIFICATIONS */
+.adminTop{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.notificationArea{position:relative}
+.bellButton{background:#244c38;font-size:20px;padding:10px 14px;position:relative}
+.bellCount{position:absolute;top:-6px;right:-6px;background:#e53935;color:white;border-radius:50%;font-size:11px;min-width:20px;height:20px;display:flex;align-items:center;justify-content:center;padding:2px}
+.notificationPanel{position:absolute;right:0;top:48px;width:min(330px,85vw);max-height:390px;overflow-y:auto;background:white;color:#17202a;border-radius:12px;box-shadow:0 5px 25px #0003;padding:14px;z-index:100}
+.notificationItem{padding:11px 5px;border-bottom:1px solid #edf0ed;font-size:13px;line-height:1.5}
+.notificationItem.unread{background:#edf7f0;border-radius:7px;padding:11px}
+.notificationItem b{display:block;font-size:14px}
+.notificationHeading{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.notificationHeading h3{margin:0;font-size:16px}
+.notificationHeading button{font-size:11px;padding:7px}
+.notificationEmpty{padding:18px 5px;text-align:center;color:#718078;font-size:13px}
+.monitorStatus{font-size:11px;color:#d2e7d9;margin-top:5px}
+.newOrderToast{position:fixed;top:15px;left:50%;transform:translateX(-50%);width:min(92%,420px);background:#176b42;color:white;padding:15px;border-radius:12px;box-shadow:0 5px 20px #0003;z-index:200;font-size:14px;text-align:center}
+.newOrderToast button{background:white;color:#176b42;margin-top:8px}
+
 @media(max-width:700px){
 .grid{grid-template-columns:repeat(2,1fr)}
 .product-grid{grid-template-columns:repeat(2,1fr)}
@@ -75,12 +93,34 @@ footer{text-align:center;padding:25px;color:#718078;font-size:12px}
 
   <section id="dashboard" class="hidden">
 
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+    <div class="adminTop">
       <div>
         <h2 style="margin:8px 0">Admin Dashboard</h2>
         <span class="small">Manage your shop orders and products.</span>
+        <div class="monitorStatus" id="monitorStatus">Order monitoring is active</div>
       </div>
-      <button class="danger" onclick="logout()">Logout</button>
+
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="notificationArea">
+          <button class="bellButton" onclick="toggleNotifications()" aria-label="Notifications">
+            🔔
+            <span id="bellCount" class="bellCount hidden">0</span>
+          </button>
+
+          <div id="notificationPanel" class="notificationPanel hidden">
+            <div class="notificationHeading">
+              <h3>New Order Alerts</h3>
+              <button class="secondary" onclick="markNotificationsRead()">Mark read</button>
+            </div>
+            <hr>
+            <div id="notificationList" class="notificationEmpty">
+              No new notifications.
+            </div>
+          </div>
+        </div>
+
+        <button class="danger" onclick="logout()">Logout</button>
+      </div>
     </div>
 
     <div class="tabs">
@@ -92,7 +132,6 @@ footer{text-align:center;padding:25px;color:#718078;font-size:12px}
 
     <div id="globalMessage" class="notice hidden"></div>
 
-    <!-- OVERVIEW -->
     <section id="overview" class="tabContent">
       <div class="grid">
         <div class="stat"><span>Total Orders</span><strong id="totalOrders">0</strong></div>
@@ -117,7 +156,6 @@ footer{text-align:center;padding:25px;color:#718078;font-size:12px}
       <button class="secondary" onclick="refreshAll()">Refresh Dashboard</button>
     </section>
 
-    <!-- ORDERS -->
     <section id="orders" class="tabContent hidden">
       <h3>Customer Orders</h3>
       <input id="orderSearch" placeholder="Search customer, email, product or order ID..." oninput="renderOrders()">
@@ -130,7 +168,6 @@ footer{text-align:center;padding:25px;color:#718078;font-size:12px}
       <div id="ordersList">Loading orders...</div>
     </section>
 
-    <!-- PRODUCTS -->
     <section id="products" class="tabContent hidden">
       <div class="panel">
         <h3>Add New Product</h3>
@@ -158,7 +195,6 @@ footer{text-align:center;padding:25px;color:#718078;font-size:12px}
       <div id="productsList" class="product-grid">Loading products...</div>
     </section>
 
-    <!-- CUSTOMERS -->
     <section id="customers" class="tabContent hidden">
       <h3>Registered Customers</h3>
       <input id="customerSearch" placeholder="Search customers..." oninput="renderCustomers()">
@@ -167,6 +203,8 @@ footer{text-align:center;padding:25px;color:#718078;font-size:12px}
 
   </section>
 </div>
+
+<div id="newOrderToast" class="newOrderToast hidden"></div>
 
 <footer>SNOOKER SHOP GHANA · Admin Dashboard</footer>
 
@@ -182,6 +220,15 @@ let adminPin = "";
 let ordersCache = [];
 let productsCache = [];
 let customersCache = [];
+
+/* NEW NOTIFICATION VARIABLES */
+let knownOrderIds = new Set();
+let newNotifications = [];
+let pollingTimer = null;
+let toastTimer = null;
+let firstOrderLoad = true;
+let pollingBusy = false;
+let audioContext = null;
 
 function $(id) {
   return document.getElementById(id);
@@ -236,6 +283,194 @@ function statusBadge(label, value) {
   return `<span class="status ${statusClass(value)}">${escapeHTML(label)}: ${escapeHTML(value || "pending")}</span>`;
 }
 
+/* NOTIFICATION SOUND */
+function playNotificationSound() {
+  try {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+
+    if (!audioContext) audioContext = new AudioContextClass();
+
+    if (audioContext.state === "suspended") {
+      audioContext.resume();
+    }
+
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+
+    oscillator.type = "sine";
+    oscillator.frequency.setValueAtTime(880, audioContext.currentTime);
+    oscillator.frequency.setValueAtTime(660, audioContext.currentTime + 0.16);
+
+    gain.gain.setValueAtTime(0.001, audioContext.currentTime);
+    gain.gain.linearRampToValueAtTime(0.18, audioContext.currentTime + 0.03);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.4);
+
+    oscillator.start();
+    oscillator.stop(audioContext.currentTime + 0.42);
+  } catch (error) {
+    console.log("Notification sound unavailable:", error);
+  }
+}
+
+/* NOTIFICATION BELL */
+function toggleNotifications() {
+  $("notificationPanel").classList.toggle("hidden");
+}
+
+function updateBell() {
+  const unread = newNotifications.filter(item => !item.read).length;
+  const badge = $("bellCount");
+
+  if (unread > 0) {
+    badge.textContent = unread > 99 ? "99+" : unread;
+    badge.classList.remove("hidden");
+  } else {
+    badge.classList.add("hidden");
+  }
+
+  renderNotifications();
+}
+
+function renderNotifications() {
+  const list = $("notificationList");
+
+  if (!newNotifications.length) {
+    list.innerHTML = '<div class="notificationEmpty">No new notifications.</div>';
+    return;
+  }
+
+  list.innerHTML = newNotifications.map(item => `
+    <div class="notificationItem ${item.read ? "" : "unread"}">
+      <b>🛒 New customer order</b>
+      ${escapeHTML(item.customer)}
+      <br>${escapeHTML(item.product)}
+      <br>${escapeHTML(item.amount)}
+      <br><span class="small">${escapeHTML(item.time)}</span>
+    </div>
+  `).join("");
+}
+
+function markNotificationsRead() {
+  newNotifications.forEach(item => item.read = true);
+  updateBell();
+}
+
+function showNewOrderToast(order) {
+  const toast = $("newOrderToast");
+
+  toast.innerHTML = `
+    <b>🔔 NEW ORDER RECEIVED!</b>
+    <div>${escapeHTML(order.customer_name || "A customer")} placed an order.</div>
+    <div>${escapeHTML(order.product_name || "New product")}</div>
+    <button onclick="openNewOrder()">VIEW ORDERS</button>
+  `;
+
+  toast.classList.remove("hidden");
+
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toast.classList.add("hidden");
+  }, 8000);
+}
+
+function openNewOrder() {
+  $("newOrderToast").classList.add("hidden");
+  const ordersButton = [...document.querySelectorAll(".tabs button")]
+    .find(button => button.textContent.trim() === "Orders");
+
+  if (ordersButton) showTab("orders", ordersButton);
+  $("orderSearch").value = "";
+  $("paymentFilter").value = "";
+  renderOrders();
+}
+
+function detectNewOrders(orders) {
+  if (firstOrderLoad) {
+    orders.forEach(order => {
+      if (order.id) knownOrderIds.add(order.id);
+    });
+    firstOrderLoad = false;
+    return;
+  }
+
+  const newlyArrived = orders.filter(order =>
+    order.id && !knownOrderIds.has(order.id)
+  );
+
+  orders.forEach(order => {
+    if (order.id) knownOrderIds.add(order.id);
+  });
+
+  if (!newlyArrived.length) return;
+
+  newlyArrived.reverse().forEach(order => {
+    newNotifications.unshift({
+      id: order.id,
+      customer: order.customer_name || "Customer",
+      product: order.product_name || "Product",
+      amount: money(order.total_amount, order.currency),
+      time: dateText(order.created_at),
+      read: false
+    });
+  });
+
+  newNotifications = newNotifications.slice(0, 50);
+
+  updateBell();
+  playNotificationSound();
+  showNewOrderToast(newlyArrived[newlyArrived.length - 1]);
+
+  $("monitorStatus").textContent =
+    "New order detected · Checking every 30 seconds";
+
+  setTimeout(() => {
+    if (adminPin) {
+      $("monitorStatus").textContent =
+        "Order monitoring is active · Last checked " +
+        new Date().toLocaleTimeString();
+    }
+  }, 5000);
+}
+
+/* AUTOMATIC ORDER CHECKING */
+function startOrderMonitoring() {
+  stopOrderMonitoring();
+
+  $("monitorStatus").textContent =
+    "Order monitoring is active · Checking every 30 seconds";
+
+  pollingTimer = setInterval(async () => {
+    if (!adminPin || pollingBusy) return;
+
+    pollingBusy = true;
+
+    try {
+      await loadOrders();
+      $("monitorStatus").textContent =
+        "Order monitoring is active · Last checked " +
+        new Date().toLocaleTimeString();
+    } catch (error) {
+      $("monitorStatus").textContent =
+        "Unable to check for new orders. Will try again.";
+      console.log("Order monitoring error:", error);
+    } finally {
+      pollingBusy = false;
+    }
+  }, 30000);
+}
+
+function stopOrderMonitoring() {
+  if (pollingTimer) {
+    clearInterval(pollingTimer);
+    pollingTimer = null;
+  }
+  pollingBusy = false;
+}
+
 async function login() {
   const pin = $("pinInput").value.trim();
   const message = $("loginMessage");
@@ -260,10 +495,17 @@ async function login() {
     adminPin = pin;
     ordersCache = Array.isArray(data) ? data : [];
 
+    knownOrderIds = new Set();
+    newNotifications = [];
+    firstOrderLoad = true;
+    updateBell();
+
     $("loginBox").classList.add("hidden");
     $("dashboard").classList.remove("hidden");
 
     await refreshAll();
+
+    startOrderMonitoring();
   } catch (error) {
     message.textContent = error.message || "Login failed. Check your PIN.";
     message.className = "notice error";
@@ -275,16 +517,24 @@ async function login() {
 }
 
 function logout() {
+  stopOrderMonitoring();
+  clearTimeout(toastTimer);
+
   adminPin = "";
   ordersCache = [];
   productsCache = [];
   customersCache = [];
+  knownOrderIds.clear();
+  newNotifications = [];
 
   $("dashboard").classList.add("hidden");
   $("loginBox").classList.remove("hidden");
   $("pinInput").value = "";
   $("loginMessage").classList.add("hidden");
+  $("notificationPanel").classList.add("hidden");
+  $("newOrderToast").classList.add("hidden");
   hideMessage();
+  updateBell();
 }
 
 function showTab(tab, button) {
@@ -300,6 +550,7 @@ function showTab(tab, button) {
 
   button.classList.add("active");
   hideMessage();
+  $("notificationPanel").classList.add("hidden");
 }
 
 async function refreshAll() {
@@ -330,6 +581,8 @@ async function loadOrders() {
   if (error) throw error;
 
   ordersCache = Array.isArray(data) ? data : [];
+
+  detectNewOrders(ordersCache);
   renderOrders();
   updateOverview();
 }
@@ -615,6 +868,16 @@ function renderCustomers() {
 
 $("pinInput").addEventListener("keydown", event => {
   if (event.key === "Enter") login();
+});
+
+/* Close notification panel when clicking outside it */
+document.addEventListener("click", event => {
+  const panel = $("notificationPanel");
+  const area = document.querySelector(".notificationArea");
+
+  if (panel && area && !area.contains(event.target)) {
+    panel.classList.add("hidden");
+  }
 });
 </script>
 </body>
