@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -88,15 +89,18 @@ footer a{color:var(--gold)}
   <button class="primary" onclick="document.getElementById('checkout').scrollIntoView({behavior:'smooth'})">Cart (<span id="cartCount">0</span>)</button>
  </nav>
 </header>
+
 <div class="hero" id="home">
  <h1>Everything You Need for the Perfect Snooker Game</h1>
  <p>Shop snooker tables, complete table sets, cues and accessories. Serving customers in Ghana and Nigeria.</p>
  <button class="primary" onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">SHOP PRODUCTS</button>
 </div>
+
 <div class="notice">
  <strong>Welcome to SNOOKER SHOP.</strong>
  24-hour delivery is available only for eligible products and locations, subject to stock and delivery confirmation. For other locations, we will confirm the delivery time after receiving your order. Please wait for payment instructions before sending money.
 </div>
+
 <section id="products">
  <h2 class="section-title">Our Snooker Products</h2>
  <p class="sub">Choose your equipment and tap ORDER NOW to begin your order.</p>
@@ -114,6 +118,7 @@ footer a{color:var(--gold)}
  <div id="shopMessage"></div>
  <div class="grid" id="productGrid"></div>
 </section>
+
 <section id="checkout">
  <h2 class="section-title">Your Shopping Cart & Checkout</h2>
  <p class="sub">Review your order and enter your delivery details.</p>
@@ -124,6 +129,7 @@ footer a{color:var(--gold)}
    <div class="total" id="cartTotal">Total: GH₵0.00</div>
    <button class="secondary" onclick="clearCart()">CLEAR CART</button>
   </div>
+
   <div class="panel">
    <h3>Customer & Delivery Details</h3>
    <form id="orderForm">
@@ -140,6 +146,7 @@ footer a{color:var(--gold)}
     <div class="field"><label>Region / State *</label><input id="deliveryRegion" required placeholder="Your region or state"></div>
     <div class="field"><label>Full delivery address *</label><textarea id="deliveryAddress" required rows="3" placeholder="Enter your delivery address"></textarea></div>
     <div class="field"><label>Additional note (optional)</label><textarea id="customerNote" rows="2" placeholder="Any special delivery instructions"></textarea></div>
+
     <h3>Payment Information</h3>
     <div id="paymentInstructions" class="payment-info"></div>
     <div class="field"><label>Payment transaction reference (if already paid)</label><input id="paymentReference" placeholder="Enter reference, or leave blank until confirmed"></div>
@@ -150,6 +157,7 @@ footer a{color:var(--gold)}
   </div>
  </div>
 </section>
+
 <section id="contact">
  <h2 class="section-title">Contact SNOOKER SHOP</h2>
  <p class="sub">For order questions, delivery and payment confirmation, contact us by email.</p>
@@ -159,32 +167,39 @@ footer a{color:var(--gold)}
   <p>Payments are checked manually by the shop administrator. We do not automatically approve orders.</p>
  </div>
 </section>
+
 <footer>
  <strong>SNOOKER SHOP</strong><br>
  Snooker tables, cues and accessories.<br>
  Ghana 🇬🇭 | Nigeria 🇳🇬<br>
  © 2026 SNOOKER SHOP. All rights reserved.
 </footer>
+
 <script>
 const SUPABASE_URL = "https://fimnexjtfljfkslcycsy.supabase.co";
 const SUPABASE_KEY = "sb_publishable_u1zEF_shvOXpJL-e7TyRCA_zfpe-3Sv";
 const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
 let products=[];
 let cart=[];
+
 function escapeHTML(value){
  return String(value??"").replace(/[&<>"']/g,function(char){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char];
  });
 }
+
 function inferCategory(name){
  const n=String(name||"").toLowerCase();
  if(n.includes("table")||n.includes("club setup")||n.includes("billiard"))return "Table Sets";
  return "Accessories";
 }
+
 function country(){return document.getElementById("country").value}
 function currency(){return country()==="Nigeria"?"₦":"GH₵"}
 function money(amount){return currency()+Number(amount||0).toLocaleString("en",{maximumFractionDigits:2})}
 function price(p){return country()==="Nigeria"?Number(p.ng_price||0):Number(p.gh_price||0)}
+
 async function loadProducts(){
  const message=document.getElementById("shopMessage");
  const grid=document.getElementById("productGrid");
@@ -208,6 +223,7 @@ async function loadProducts(){
   message.textContent="We could not load the products. Please refresh the page or contact ziddrisu341@gmail.com.";
  }
 }
+
 function renderProducts(){
  const cat=document.getElementById("category").value;
  const list=products.filter(p=>cat==="All"||p.category===cat);
@@ -228,6 +244,7 @@ function renderProducts(){
   </div>
  </article>`).join("");
 }
+
 function orderNow(id){
  const product=products.find(p=>p.id===String(id));
  if(!product)return;
@@ -237,6 +254,7 @@ function orderNow(id){
  renderCart();
  document.getElementById("checkout").scrollIntoView({behavior:"smooth"});
 }
+
 function changeQty(id,change){
  const item=cart.find(x=>x.id===String(id));
  if(!item)return;
@@ -244,12 +262,14 @@ function changeQty(id,change){
  if(item.qty<=0)cart=cart.filter(x=>x.id!==String(id));
  renderCart();
 }
+
 function total(){
  return cart.reduce((sum,item)=>{
   const p=products.find(x=>x.id===item.id);
   return sum+(p?price(p)*item.qty:0);
  },0);
 }
+
 /* CART WITH THE SAME PRODUCT IMAGE USED IN THE CATALOGUE */
 function renderCart(){
  document.getElementById("cartCount").textContent=cart.reduce((s,x)=>s+x.qty,0);
@@ -281,17 +301,21 @@ function renderCart(){
  }
  document.getElementById("cartTotal").textContent="Total: "+money(total());
 }
+
 function clearCart(){cart=[];renderCart()}
+
 function updatePrices(){
  renderProducts();
  renderCart();
  showPaymentInstructions();
  document.getElementById("deliveryCountry").value=country();
 }
+
 function syncCountry(){
  document.getElementById("country").value=document.getElementById("deliveryCountry").value;
  updatePrices();
 }
+
 function showPaymentInstructions(){
  const el=document.getElementById("paymentInstructions");
  if(country()==="Ghana"){
@@ -310,25 +334,48 @@ function showPaymentInstructions(){
    We will provide the confirmed transfer route after reviewing your order.`;
  }
 }
+
+/* CUSTOMER ORDER SUBMISSION */
 document.getElementById("orderForm").addEventListener("submit",async function(e){
  e.preventDefault();
+
  const msg=document.getElementById("message");
  const btn=document.getElementById("placeOrder");
- if(!cart.length){msg.textContent="Please add a product to your cart first.";return}
- const selectedCountry=country();
- if(document.getElementById("deliveryCountry").value!==selectedCountry){
-  msg.textContent="Please make sure your selected country matches your delivery country.";return;
+
+ if(!cart.length){
+  msg.textContent="Please add a product to your cart first.";
+  return;
  }
+
+ const selectedCountry=country();
+
+ if(document.getElementById("deliveryCountry").value!==selectedCountry){
+  msg.textContent="Please make sure your selected country matches your delivery country.";
+  return;
+ }
+
  const orderTotal=total();
- if(orderTotal<=0){msg.textContent="Your order total is invalid. Please check your cart.";return}
+
+ if(orderTotal<=0){
+  msg.textContent="Your order total is invalid. Please check your cart.";
+  return;
+ }
+
  const orderCurrency=selectedCountry==="Nigeria"?"NGN":"GHS";
+
  const itemSummary=cart.map(item=>{
   const p=products.find(x=>x.id===item.id);
   return p?`${p.name} x ${item.qty}`:"";
  }).filter(Boolean).join(" | ");
+
  const quantity=cart.reduce((s,x)=>s+x.qty,0);
- const paymentMethod=selectedCountry==="Ghana"?"Telecel Cash":"Nigeria transfer — instructions to be confirmed";
+
+ const paymentMethod=selectedCountry==="Ghana"
+  ?"Telecel Cash"
+  :"Nigeria transfer — instructions to be confirmed";
+
  const reference=document.getElementById("paymentReference").value.trim();
+
  const order={
   user_id:null,
   customer_name:document.getElementById("customerName").value.trim(),
@@ -347,28 +394,57 @@ document.getElementById("orderForm").addEventListener("submit",async function(e)
   delivery_address:document.getElementById("deliveryAddress").value.trim(),
   customer_note:document.getElementById("customerNote").value.trim()
  };
+
  btn.disabled=true;
  btn.textContent="SUBMITTING ORDER...";
  msg.textContent="Submitting your order...";
+
  try{
-  const {data,error}=await db.from("orders").insert([order]).select("id").single();
+
+  /*
+   * IMPORTANT:
+   * Insert the order without requesting a returned row.
+   * Anonymous customers do not have SELECT permission
+   * under the current orders SELECT policy.
+   */
+
+  const {error}=await db
+   .from("orders")
+   .insert([order]);
+
   if(error)throw error;
-  const orderId=data?.id||"Submitted";
-  msg.textContent="Thank you! Your order has been submitted successfully. Order number: "+String(orderId)+". Your payment is pending manual verification. We will contact you using the details provided.";
+
+  msg.textContent=
+   "Thank you! Your order has been submitted successfully. "+
+   "Your payment is pending manual verification. "+
+   "We will contact you using the details provided.";
+
   cart=[];
   renderCart();
+
   document.getElementById("orderForm").reset();
+
   document.getElementById("country").value=selectedCountry;
   document.getElementById("deliveryCountry").value=selectedCountry;
+
   showPaymentInstructions();
+
  }catch(error){
-  console.error(error);
-  msg.textContent="We could not submit your order: "+(error.message||"Please try again or contact ziddrisu341@gmail.com.");
+
+  console.error("Order submission error:",error);
+
+  msg.textContent=
+   "We could not submit your order: "+
+   (error.message||"Please try again or contact ziddrisu341@gmail.com.");
+
  }finally{
+
   btn.disabled=false;
   btn.textContent="SUBMIT ORDER";
+
  }
 });
+
 showPaymentInstructions();
 renderCart();
 loadProducts();
