@@ -68,6 +68,36 @@ select,input,textarea{width:100%;padding:13px;border:1px solid #ccd3cd;border-ra
 footer{background:var(--dark);color:white;padding:30px 5%;text-align:center;line-height:1.7}
 footer a{color:var(--gold)}
 #message,#shopMessage{margin:12px 0;font-weight:bold;line-height:1.5}
+
+/* WHATSAPP SUPPORT */
+.whatsapp-float{
+ position:fixed;
+ right:20px;
+ bottom:20px;
+ z-index:9999;
+ background:#25D366;
+ color:white;
+ text-decoration:none;
+ border-radius:50px;
+ padding:14px 20px;
+ display:flex;
+ align-items:center;
+ gap:9px;
+ font-weight:900;
+ font-size:15px;
+ box-shadow:0 4px 15px #0003;
+}
+.whatsapp-float:hover{background:#1ebe5d}
+.whatsapp-contact{
+ display:inline-block;
+ background:#25D366;
+ color:white;
+ text-decoration:none;
+ padding:13px 19px;
+ border-radius:8px;
+ font-weight:bold;
+ margin-top:10px;
+}
 @media(max-width:700px){.checkout-grid{grid-template-columns:1fr}.hero{padding:48px 6%}nav{width:100%}}
 @media(max-width:480px){
  .cart-row{gap:7px}
@@ -75,6 +105,7 @@ footer a{color:var(--gold)}
  .cart-product-info strong{font-size:14px}
  .qty{gap:5px}
  .qty button{padding:7px 9px}
+ .whatsapp-float{right:13px;bottom:13px;padding:12px 16px;font-size:14px}
 }
 </style>
 </head>
@@ -160,8 +191,12 @@ footer a{color:var(--gold)}
 
 <section id="contact">
  <h2 class="section-title">Contact SNOOKER SHOP</h2>
- <p class="sub">For order questions, delivery and payment confirmation, contact us by email.</p>
+ <p class="sub">For order questions, delivery and payment confirmation, contact us by WhatsApp or email.</p>
  <div class="panel">
+  <strong>WhatsApp customer support:</strong><br>
+  <a href="https://wa.me/15814047620?text=Hello%2C%20I%20need%20help%20with%20my%20SNOOKER%20SHOP%20order."
+     class="whatsapp-contact" target="_blank" rel="noopener">CHAT WITH US ON WHATSAPP</a>
+  <p><strong>WhatsApp:</strong> +1 (581) 404-7620</p>
   <strong>Business email:</strong>
   <a href="mailto:ziddrisu341@gmail.com">ziddrisu341@gmail.com</a>
   <p>Payments are checked manually by the shop administrator. We do not automatically approve orders.</p>
@@ -172,8 +207,17 @@ footer a{color:var(--gold)}
  <strong>SNOOKER SHOP</strong><br>
  Snooker tables, cues and accessories.<br>
  Ghana 🇬🇭 | Nigeria 🇳🇬<br>
+ Customer WhatsApp: +1 (581) 404-7620<br>
  © 2026 SNOOKER SHOP. All rights reserved.
 </footer>
+
+<!-- FLOATING WHATSAPP BUTTON -->
+<a class="whatsapp-float"
+ href="https://wa.me/15814047620?text=Hello%2C%20I%20need%20help%20with%20my%20SNOOKER%20SHOP%20order."
+ target="_blank" rel="noopener"
+ aria-label="Chat with SNOOKER SHOP on WhatsApp">
+ <span>☘</span> WhatsApp Support
+</a>
 
 <script>
 const SUPABASE_URL = "https://fimnexjtfljfkslcycsy.supabase.co";
@@ -270,7 +314,6 @@ function total(){
  },0);
 }
 
-/* CART WITH THE SAME PRODUCT IMAGE USED IN THE CATALOGUE */
 function renderCart(){
  document.getElementById("cartCount").textContent=cart.reduce((s,x)=>s+x.qty,0);
  const area=document.getElementById("cartItems");
@@ -400,18 +443,7 @@ document.getElementById("orderForm").addEventListener("submit",async function(e)
  msg.textContent="Submitting your order...";
 
  try{
-
-  /*
-   * IMPORTANT:
-   * Insert the order without requesting a returned row.
-   * Anonymous customers do not have SELECT permission
-   * under the current orders SELECT policy.
-   */
-
-  const {error}=await db
-   .from("orders")
-   .insert([order]);
-
+  const {error}=await db.from("orders").insert([order]);
   if(error)throw error;
 
   msg.textContent=
@@ -430,18 +462,13 @@ document.getElementById("orderForm").addEventListener("submit",async function(e)
   showPaymentInstructions();
 
  }catch(error){
-
   console.error("Order submission error:",error);
-
   msg.textContent=
    "We could not submit your order: "+
    (error.message||"Please try again or contact ziddrisu341@gmail.com.");
-
  }finally{
-
   btn.disabled=false;
   btn.textContent="SUBMIT ORDER";
-
  }
 });
 
