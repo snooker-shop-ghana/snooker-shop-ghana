@@ -3,477 +3,619 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#10251b">
-<title>SNOOKER SHOP | Admin Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Snooker Shop Ghana | Admin Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--green:#10251b;--green2:#193b2a;--gold:#d6ad55;--bg:#f3f5f2;--white:#fff}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:#23352b}
-header{background:var(--green);color:white;padding:20px}
-header h2{margin:0;color:var(--gold)}
-header p{margin:7px 0 0;font-size:13px}
-.container{padding:18px;max-width:1100px;margin:auto}
-h3{color:var(--green2)}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.stat,.panel{background:white;padding:17px;border-radius:12px;margin-bottom:15px;box-shadow:0 2px 8px #0000000b}
-.stat small{color:#777}
-.stat strong{display:block;font-size:25px;margin-top:8px;color:var(--green)}
-nav{display:flex;gap:8px;overflow-x:auto;padding:12px 0}
-nav button{white-space:nowrap;border:0;padding:12px 15px;border-radius:8px;background:#e3e9e3;color:var(--green);font-weight:bold}
-nav button.active{background:var(--green);color:white}
-input,select,textarea{width:100%;padding:12px;margin:7px 0 13px;border:1px solid #ddd;border-radius:8px;font-size:14px}
-button{cursor:pointer}
-button:disabled{opacity:.55;cursor:not-allowed}
-.action{border:0;border-radius:7px;padding:10px 13px;font-weight:bold;margin:3px}
-.primary{background:var(--green);color:white}
-.approve{background:#e1f5e8;color:#16743b}
-.reject,.delete{background:#ffe7e7;color:#b32626}
-.item{border:1px solid #eee;padding:13px;border-radius:9px;margin:10px 0;background:white}
-.item strong{color:var(--green)}
-.muted{font-size:12px;color:#777;line-height:1.7;overflow-wrap:anywhere}
-.tag{display:inline-block;padding:5px 8px;border-radius:5px;background:#eee;font-size:11px;margin:5px 0}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f5f7;color:#17202a}
+header{background:#102b20;color:white;padding:18px 15px}
+header h2{margin:0;font-size:21px}
+header p{margin:6px 0 0;color:#c9d8ce;font-size:13px}
+.container{max-width:1100px;margin:auto;padding:15px}
+.panel,.stat,.order,.product,.customer{background:white;border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:0 2px 9px #0000000b}
+input,textarea,select{width:100%;padding:12px;border:1px solid #d5dce0;border-radius:8px;margin:6px 0 12px;font-size:15px;background:white}
+textarea{min-height:80px;resize:vertical}
+button{border:0;padding:11px 14px;border-radius:8px;background:#176b42;color:white;font-weight:bold;cursor:pointer;margin:3px}
+button:disabled{opacity:.5;cursor:not-allowed}
+.secondary{background:#52616b}
+.danger{background:#c0392b}
+.warning{background:#b7791f}
+.blue{background:#2365a8}
+.tabs{display:flex;gap:7px;overflow-x:auto;margin:15px 0}
+.tabs button{white-space:nowrap;background:#dce5df;color:#183c2a}
+.tabs button.active{background:#176b42;color:white}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat strong{display:block;font-size:25px;margin-top:8px}
+.stat span{font-size:13px;color:#63716a}
+.small{font-size:13px;color:#64716b;line-height:1.6}
+.status{display:inline-block;padding:5px 9px;border-radius:20px;background:#edf1ee;font-size:12px;font-weight:bold;margin:3px 3px 3px 0}
+.pending{background:#fff1cf;color:#805600}
+.approved,.delivered{background:#d9f4e2;color:#176b42}
+.rejected,.cancelled{background:#ffe0df;color:#a32925}
+.processing,.shipped{background:#dcecff;color:#20558b}
+.order h3,.product h3{margin:0 0 8px}
+.order p{margin:5px 0;font-size:14px;overflow-wrap:anywhere}
+.actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px}
+.product img{width:100%;height:145px;object-fit:contain;background:#f6f7f7;border-radius:8px}
+.product-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .hidden{display:none!important}
-#login{max-width:420px;margin:50px auto}
-#login button{width:100%;padding:13px}
-.payment-box{background:#f1f7f2;padding:13px;border-radius:9px;margin:12px 0}
+.notice{padding:12px;border-radius:8px;margin:10px 0;background:#eaf3ed;font-size:14px}
+.error{background:#ffe5e3;color:#9b2520}
+.success{background:#dcf5e3;color:#176b42}
 label{font-size:13px;font-weight:bold}
-.product-prices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-@media(max-width:420px){.product-prices{grid-template-columns:1fr}}
-@media(min-width:650px){.grid{grid-template-columns:repeat(4,1fr)}}
+hr{border:0;border-top:1px solid #edf0ed;margin:13px 0}
+#loginBox{max-width:400px;margin:65px auto}
+footer{text-align:center;padding:25px;color:#718078;font-size:12px}
+@media(max-width:700px){
+.grid{grid-template-columns:repeat(2,1fr)}
+.product-grid{grid-template-columns:repeat(2,1fr)}
+.container{padding:10px}
+}
+@media(max-width:390px){.product-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
+
 <header>
-<h2>🎱 SNOOKER SHOP</h2>
-<p>Administrator Control Panel</p>
+  <h2>🎱 SNOOKER SHOP GHANA</h2>
+  <p>Administrator Dashboard</p>
 </header>
 
 <div class="container">
-<div id="login" class="panel">
-<h3>🔐 Admin PIN Login</h3>
-<p class="muted">Enter your administrator PIN to access your dashboard.</p>
-<input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="Enter 4-digit PIN" autocomplete="off">
-<button id="loginBtn" class="action primary" onclick="login()">LOGIN</button>
-<p id="loginMsg" class="muted"></p>
+
+  <section id="loginBox" class="panel">
+    <h2>Admin Login</h2>
+    <p class="small">Enter your administrator PIN to access the dashboard.</p>
+    <label>Admin PIN</label>
+    <input id="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="Enter 4-digit PIN">
+    <button id="loginBtn" style="width:100%" onclick="login()">LOGIN</button>
+    <div id="loginMessage" class="notice hidden"></div>
+  </section>
+
+  <section id="dashboard" class="hidden">
+
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+      <div>
+        <h2 style="margin:8px 0">Admin Dashboard</h2>
+        <span class="small">Manage your shop orders and products.</span>
+      </div>
+      <button class="danger" onclick="logout()">Logout</button>
+    </div>
+
+    <div class="tabs">
+      <button class="active" onclick="showTab('overview',this)">Overview</button>
+      <button onclick="showTab('orders',this)">Orders</button>
+      <button onclick="showTab('products',this)">Products</button>
+      <button onclick="showTab('customers',this)">Customers</button>
+    </div>
+
+    <div id="globalMessage" class="notice hidden"></div>
+
+    <!-- OVERVIEW -->
+    <section id="overview" class="tabContent">
+      <div class="grid">
+        <div class="stat"><span>Total Orders</span><strong id="totalOrders">0</strong></div>
+        <div class="stat"><span>Pending Payments</span><strong id="pendingPayments">0</strong></div>
+        <div class="stat"><span>Approved Payments</span><strong id="approvedPayments">0</strong></div>
+        <div class="stat"><span>Total Products</span><strong id="totalProducts">0</strong></div>
+      </div>
+
+      <div class="panel">
+        <h3>Payment Account</h3>
+        <p><b>Payment method:</b> Telecel Cash</p>
+        <p><b>Account name:</b> Joycelyn Obeng</p>
+        <p><b>Telecel Cash number:</b> 0501101288</p>
+        <p class="small">Always check your Telecel Cash account and confirm that the money has arrived before approving a payment.</p>
+      </div>
+
+      <div class="panel">
+        <h3>Recent Orders</h3>
+        <div id="recentOrders" class="small">Loading orders...</div>
+      </div>
+
+      <button class="secondary" onclick="refreshAll()">Refresh Dashboard</button>
+    </section>
+
+    <!-- ORDERS -->
+    <section id="orders" class="tabContent hidden">
+      <h3>Customer Orders</h3>
+      <input id="orderSearch" placeholder="Search customer, email, product or order ID..." oninput="renderOrders()">
+      <select id="paymentFilter" onchange="renderOrders()">
+        <option value="">All Payment Statuses</option>
+        <option value="pending">Pending Payment</option>
+        <option value="approved">Approved Payment</option>
+        <option value="rejected">Rejected Payment</option>
+      </select>
+      <div id="ordersList">Loading orders...</div>
+    </section>
+
+    <!-- PRODUCTS -->
+    <section id="products" class="tabContent hidden">
+      <div class="panel">
+        <h3>Add New Product</h3>
+        <form id="productForm" onsubmit="addProduct(event)">
+          <label>Product Name</label>
+          <input id="productName" required placeholder="Enter product name">
+
+          <label>Ghana Price (GH₵)</label>
+          <input id="ghPrice" type="number" min="0.01" step="0.01" required placeholder="Example: 500">
+
+          <label>Nigeria Price (₦)</label>
+          <input id="ngPrice" type="number" min="0.01" step="0.01" required placeholder="Example: 500000">
+
+          <label>Product Image URL</label>
+          <input id="imageUrl" type="url" placeholder="https://example.com/image.jpg">
+
+          <label>Product Description</label>
+          <textarea id="productDescription" placeholder="Describe the product"></textarea>
+
+          <button id="addProductBtn" type="submit">ADD PRODUCT</button>
+        </form>
+      </div>
+
+      <h3>Product Catalogue</h3>
+      <div id="productsList" class="product-grid">Loading products...</div>
+    </section>
+
+    <!-- CUSTOMERS -->
+    <section id="customers" class="tabContent hidden">
+      <h3>Registered Customers</h3>
+      <input id="customerSearch" placeholder="Search customers..." oninput="renderCustomers()">
+      <div id="customersList">Loading customers...</div>
+    </section>
+
+  </section>
 </div>
 
-<div id="dashboard" class="hidden">
-<div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
-<h3>Dashboard Overview</h3>
-<button class="action reject" onclick="logout()">LOGOUT</button>
-</div>
-
-<div class="payment-box">
-<strong>Telecel Cash Payment Account</strong>
-<p>Number: <strong>0501101288</strong><br>Account name: <strong>Joycelyn Obeng</strong></p>
-<p class="muted">Check your Telecel Cash account before approving any payment. Only approve money that has actually arrived.</p>
-</div>
-
-<div class="grid">
-<div class="stat"><small>Total Orders</small><strong id="totalOrders">0</strong></div>
-<div class="stat"><small>Pending Payments</small><strong id="pendingPayments">0</strong></div>
-<div class="stat"><small>Approved Payments</small><strong id="approvedPayments">0</strong></div>
-<div class="stat"><small>Total Products</small><strong id="totalProducts">0</strong></div>
-</div>
-
-<nav>
-<button class="active" onclick="showTab('overview',this)">Overview</button>
-<button onclick="showTab('orders',this)">Orders</button>
-<button onclick="showTab('products',this)">Products</button>
-<button onclick="showTab('customers',this)">Customers</button>
-</nav>
-
-<section id="overview" class="tab">
-<div class="panel">
-<h3>Welcome to SNOOKER SHOP!</h3>
-<p>Manage customer orders, verify payments and update deliveries for Ghana and Nigeria.</p>
-<button class="action primary" onclick="loadAll()">REFRESH DASHBOARD</button>
-<div id="overviewOrders"></div>
-</div>
-</section>
-
-<section id="orders" class="tab hidden">
-<div class="panel">
-<h3>Customer Orders</h3>
-<p class="muted">Check the payment reference and confirm receipt before approving.</p>
-<div id="ordersList">Loading orders...</div>
-</div>
-</section>
-
-<section id="products" class="tab hidden">
-<div class="panel">
-<h3>Add New Product</h3>
-
-<label>Product Name</label>
-<input id="productName" placeholder="Product name">
-
-<div class="product-prices">
-<div>
-<label>Ghana Price (GH₵)</label>
-<input id="productGhPrice" type="number" min="0.01" step="0.01" placeholder="Example: 2500">
-</div>
-<div>
-<label>Nigeria Price (₦)</label>
-<input id="productNgPrice" type="number" min="0.01" step="0.01" placeholder="Example: 320000">
-</div>
-</div>
-
-<label>Product Image URL</label>
-<input id="productImage" placeholder="Paste image URL">
-
-<label>Description</label>
-<textarea id="productDescription" placeholder="Product description"></textarea>
-
-<button id="addProductBtn" class="action primary" onclick="addProduct()">ADD PRODUCT</button>
-<p id="productMessage" class="muted"></p>
-</div>
-
-<div class="panel">
-<h3>Product Catalogue</h3>
-<div id="productsList">Loading products...</div>
-</div>
-</section>
-
-<section id="customers" class="tab hidden">
-<div class="panel">
-<h3>Customers</h3>
-<div id="customersList">Loading customers...</div>
-</div>
-</section>
-</div>
-</div>
+<footer>SNOOKER SHOP GHANA · Admin Dashboard</footer>
 
 <script>
-const SUPABASE_URL="https://fimnexjtfljfkslcycsy.supabase.co";
-const SUPABASE_ANON_KEY="sb_publishable_u1zEF_shvOXpJL-e7TyRCA_zfpe-3Sv";
+const SUPABASE_URL = "https://fimnexjtfljfkslcycsy.supabase.co";
+const SUPABASE_KEY = "sb_publishable_u1zEF_shvOXpJL-e7TyRCA_zfpe-3Sv";
 
-const db=window.supabase.createClient(
- SUPABASE_URL,
- SUPABASE_ANON_KEY,
- {auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}}
-);
-
-let adminPin="";
-let ordersCache=[];
-let productsCache=[];
-let customersCache=[];
-
-function escapeHTML(value){
- return String(value??'').replace(/[&<>"']/g,c=>({
- '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
- }[c]));
-}
-
-function money(value,currency){
- const amount=Number(value||0);
- const code=String(currency||'GHS').toUpperCase();
- const symbol=code==='NGN'?'₦':code==='GHS'?'GH₵':code+' ';
- return symbol+amount.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
-}
-
-function message(text){
- document.getElementById('loginMsg').textContent=text;
-}
-
-async function rpc(name,args){
- const {data,error}=await db.rpc(name,args);
- if(error)throw error;
- return data;
-}
-
-async function login(){
- const pin=document.getElementById('pin').value.trim();
- const btn=document.getElementById('loginBtn');
-
- if(!/^\d{4}$/.test(pin)){
-  message('Please enter your four-digit PIN.');
-  return;
- }
-
- btn.disabled=true;
- btn.textContent='VERIFYING PIN...';
- message('Checking your PIN...');
-
- try{
-  const data=await rpc('admin_get_orders',{p_pin:pin});
-  adminPin=pin;
-  ordersCache=data||[];
-
-  document.getElementById('login').classList.add('hidden');
-  document.getElementById('dashboard').classList.remove('hidden');
-  document.getElementById('pin').value='';
-  await loadAll();
- }catch(error){
-  adminPin='';
-  message(error.message||'Login failed. Check your PIN.');
- }finally{
-  btn.disabled=false;
-  btn.textContent='LOGIN';
- }
-}
-
-function logout(){
- adminPin='';
- ordersCache=[];
- productsCache=[];
- customersCache=[];
- document.getElementById('dashboard').classList.add('hidden');
- document.getElementById('login').classList.remove('hidden');
- document.getElementById('pin').value='';
- message('You have logged out.');
-}
-
-document.getElementById('pin').addEventListener('keydown',e=>{
- if(e.key==='Enter')login();
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+  auth: { persistSession: false }
 });
 
-function showTab(id,button){
- document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));
- document.getElementById(id).classList.remove('hidden');
- document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
- button.classList.add('active');
+let adminPin = "";
+let ordersCache = [];
+let productsCache = [];
+let customersCache = [];
 
- if(id==='orders')loadOrders();
- if(id==='products')loadProducts();
- if(id==='customers')loadCustomers();
+function $(id) {
+  return document.getElementById(id);
 }
 
-async function loadAll(){
- await Promise.all([loadOrders(),loadProducts(),loadCustomers()]);
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  }[char]));
 }
 
-async function loadOrders(){
- const box=document.getElementById('ordersList');
- box.textContent='Loading orders...';
+function money(amount, currency) {
+  const number = Number(amount || 0);
+  return (currency === "NGN" ? "₦" : "GH₵") +
+    number.toLocaleString("en", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+}
 
- try{
-  ordersCache=await rpc('admin_get_orders',{p_pin:adminPin})||[];
+function dateText(value) {
+  if (!value) return "Not available";
+  const date = new Date(value);
+  return isNaN(date.getTime()) ? "Not available" : date.toLocaleString();
+}
 
-  document.getElementById('totalOrders').textContent=ordersCache.length;
-  document.getElementById('pendingPayments').textContent=ordersCache.filter(x=>x.payment_status==='pending').length;
-  document.getElementById('approvedPayments').textContent=ordersCache.filter(x=>x.payment_status==='approved').length;
+function showMessage(message, type) {
+  const box = $("globalMessage");
+  box.textContent = message;
+  box.className = "notice " + (type || "");
+  box.classList.remove("hidden");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
 
-  document.getElementById('overviewOrders').innerHTML=
-   '<h3>Recent Orders</h3>'+
-   (ordersCache.slice(0,5).map(x=>`
-    <div class="item">
-     <strong>${escapeHTML(x.customer_name||'Customer')}</strong>
-     <p class="muted">
-      Product: ${escapeHTML(x.product_name)}<br>
-      Amount: ${money(x.total_amount,x.currency)}<br>
-      Payment: ${escapeHTML(x.payment_status||'pending')}
-     </p>
-    </div>
-   `).join('')||'<p class="muted">No orders yet.</p>');
+function hideMessage() {
+  $("globalMessage").classList.add("hidden");
+}
 
+function statusClass(value) {
+  const s = String(value || "pending").toLowerCase();
+  if (["approved","delivered"].includes(s)) return "approved";
+  if (["rejected","cancelled"].includes(s)) return "rejected";
+  if (["processing","shipped"].includes(s)) return "processing";
+  return "pending";
+}
+
+function statusBadge(label, value) {
+  return `<span class="status ${statusClass(value)}">${escapeHTML(label)}: ${escapeHTML(value || "pending")}</span>`;
+}
+
+async function login() {
+  const pin = $("pinInput").value.trim();
+  const message = $("loginMessage");
+
+  if (!/^\d{4}$/.test(pin)) {
+    message.textContent = "Please enter your 4-digit admin PIN.";
+    message.className = "notice error";
+    message.classList.remove("hidden");
+    return;
+  }
+
+  $("loginBtn").disabled = true;
+  $("loginBtn").textContent = "CHECKING...";
+
+  try {
+    const {data,error} = await db.rpc("admin_get_orders", {
+      p_pin: pin
+    });
+
+    if (error) throw error;
+
+    adminPin = pin;
+    ordersCache = Array.isArray(data) ? data : [];
+
+    $("loginBox").classList.add("hidden");
+    $("dashboard").classList.remove("hidden");
+
+    await refreshAll();
+  } catch (error) {
+    message.textContent = error.message || "Login failed. Check your PIN.";
+    message.className = "notice error";
+    message.classList.remove("hidden");
+  } finally {
+    $("loginBtn").disabled = false;
+    $("loginBtn").textContent = "LOGIN";
+  }
+}
+
+function logout() {
+  adminPin = "";
+  ordersCache = [];
+  productsCache = [];
+  customersCache = [];
+
+  $("dashboard").classList.add("hidden");
+  $("loginBox").classList.remove("hidden");
+  $("pinInput").value = "";
+  $("loginMessage").classList.add("hidden");
+  hideMessage();
+}
+
+function showTab(tab, button) {
+  document.querySelectorAll(".tabContent").forEach(section => {
+    section.classList.add("hidden");
+  });
+
+  $(tab).classList.remove("hidden");
+
+  document.querySelectorAll(".tabs button").forEach(btn => {
+    btn.classList.remove("active");
+  });
+
+  button.classList.add("active");
+  hideMessage();
+}
+
+async function refreshAll() {
+  if (!adminPin) return;
+
+  hideMessage();
+
+  const results = await Promise.allSettled([
+    loadOrders(),
+    loadProducts(),
+    loadCustomers()
+  ]);
+
+  const failed = results.filter(result => result.status === "rejected");
+
+  updateOverview();
+
+  if (failed.length) {
+    showMessage("Some dashboard information could not load. Please refresh and check your database connection.", "error");
+  }
+}
+
+async function loadOrders() {
+  const {data,error} = await db.rpc("admin_get_orders", {
+    p_pin: adminPin
+  });
+
+  if (error) throw error;
+
+  ordersCache = Array.isArray(data) ? data : [];
   renderOrders();
- }catch(error){
-  box.textContent='Orders error: '+error.message;
- }
+  updateOverview();
 }
 
-function renderOrders(){
- const box=document.getElementById('ordersList');
- box.innerHTML='';
-
- if(!ordersCache.length){
-  box.textContent='No customer orders yet.';
-  return;
- }
-
- ordersCache.forEach(x=>{
-  const el=document.createElement('div');
-  el.className='item';
-  const paymentStatus=x.payment_status||'pending';
-  const orderStatus=x.order_status||'pending';
-
-  el.innerHTML=`
-   <strong>${escapeHTML(x.customer_name||'Customer')}</strong>
-   <span class="tag">${escapeHTML(paymentStatus.toUpperCase())}</span>
-   <p class="muted">
-    Order ID: ${escapeHTML(x.id)}<br>
-    Email: ${escapeHTML(x.customer_email||'Not provided')}<br>
-    Phone: ${escapeHTML(x.customer_phone||'Not provided')}<br>
-    Country: ${escapeHTML(x.country||'Not provided')}<br>
-    Product: ${escapeHTML(x.product_name||'Not provided')}<br>
-    Quantity: ${Number(x.quantity||1)}<br>
-    Total: <strong>${money(x.total_amount,x.currency)}</strong><br>
-    Currency: ${escapeHTML(x.currency||'GHS')}<br>
-    Payment method: ${escapeHTML(x.payment_method||'Not provided')}<br>
-    Payment reference: <strong>${escapeHTML(x.payment_reference||'Not provided')}</strong><br>
-    Payment status: ${escapeHTML(paymentStatus)}<br>
-    Order status: ${escapeHTML(orderStatus)}<br>
-    Delivery region: ${escapeHTML(x.delivery_region||'Not provided')}<br>
-    Delivery address: ${escapeHTML(x.delivery_address||'Not provided')}<br>
-    Customer note: ${escapeHTML(x.customer_note||'None')}<br>
-    Date: ${escapeHTML(x.created_at||'Not provided')}
-   </p>
-   <button class="action approve" data-action="approve">APPROVE PAYMENT</button>
-   <button class="action reject" data-action="reject">REJECT PAYMENT</button>
-   <label>Delivery / Order Status</label>
-   <select class="order-status">
-    <option value="pending">Pending</option>
-    <option value="processing">Processing</option>
-    <option value="shipped">Shipped</option>
-    <option value="delivered">Delivered</option>
-    <option value="cancelled">Cancelled</option>
-   </select>
-   <button class="action primary" data-action="status">UPDATE ORDER STATUS</button>
-  `;
-
-  el.querySelector('.order-status').value=orderStatus;
-  el.querySelector('[data-action="approve"]').onclick=()=>updateOrder(x.id,'approved',null);
-  el.querySelector('[data-action="reject"]').onclick=()=>updateOrder(x.id,'rejected',null);
-  el.querySelector('[data-action="status"]').onclick=()=>updateOrder(x.id,null,el.querySelector('.order-status').value);
-
-  box.appendChild(el);
- });
-}
-
-async function updateOrder(id,paymentStatus,orderStatus){
- const promptText=paymentStatus==='approved'
-  ?'Have you confirmed that the money actually arrived in your Telecel Cash account?'
-  :paymentStatus==='rejected'
-  ?'Are you sure you want to reject this payment?'
-  :'Update this delivery status?';
-
- if(!confirm(promptText))return;
-
- try{
-  await rpc('admin_update_order',{
-   p_pin:adminPin,
-   p_order_id:id,
-   p_payment_status:paymentStatus,
-   p_order_status:orderStatus
-  });
-  alert('Order updated successfully.');
-  await loadOrders();
- }catch(error){
-  alert('Update failed: '+error.message);
- }
-}
-
-async function loadProducts(){
- const box=document.getElementById('productsList');
- box.textContent='Loading products...';
-
- try{
-  productsCache=await rpc('admin_get_products_v2',{p_pin:adminPin})||[];
-  document.getElementById('totalProducts').textContent=productsCache.length;
-  box.innerHTML='';
-
-  productsCache.forEach(p=>{
-   const el=document.createElement('div');
-   el.className='item';
-
-   el.innerHTML=`
-    <strong>${escapeHTML(p.name)}</strong>
-    <p class="muted">
-     Ghana: ${money(p.gh_price??p.price,'GHS')}<br>
-     Nigeria: ${money(p.ng_price,'NGN')}<br>
-     Description: ${escapeHTML(p.description||'No description')}
-    </p>
-    ${p.image_url?`<p class="muted">Image: ${escapeHTML(p.image_url)}</p>`:''}
-    <button class="action delete">DELETE PRODUCT</button>
-   `;
-
-   el.querySelector('button').onclick=()=>deleteProduct(p.id);
-   box.appendChild(el);
+async function loadProducts() {
+  const {data,error} = await db.rpc("admin_get_products_v2", {
+    p_pin: adminPin
   });
 
-  if(!productsCache.length)box.textContent='No products added yet.';
- }catch(error){
-  box.textContent='Products error: '+error.message;
- }
+  if (error) throw error;
+
+  productsCache = Array.isArray(data) ? data : [];
+  renderProducts();
+  updateOverview();
 }
 
-async function addProduct(){
- const name=document.getElementById('productName').value.trim();
- const ghPrice=Number(document.getElementById('productGhPrice').value);
- const ngPrice=Number(document.getElementById('productNgPrice').value);
- const image=document.getElementById('productImage').value.trim();
- const description=document.getElementById('productDescription').value.trim();
- const btn=document.getElementById('addProductBtn');
- const msg=document.getElementById('productMessage');
-
- if(!name||!Number.isFinite(ghPrice)||ghPrice<=0||!Number.isFinite(ngPrice)||ngPrice<=0){
-  alert('Enter a product name and valid Ghana and Nigeria prices.');
-  return;
- }
-
- if(image&&!/^https?:\/\//i.test(image)){
-  alert('Enter a valid image URL starting with https://');
-  return;
- }
-
- btn.disabled=true;
- btn.textContent='SAVING PRODUCT...';
- msg.textContent='Saving product...';
-
- try{
-  await rpc('admin_add_product_v2',{
-   p_pin:adminPin,
-   p_name:name,
-   p_gh_price:ghPrice,
-   p_ng_price:ngPrice,
-   p_image_url:image,
-   p_description:description
+async function loadCustomers() {
+  const {data,error} = await db.rpc("admin_get_customers", {
+    p_pin: adminPin
   });
 
-  alert('Product added successfully.');
-  ['productName','productGhPrice','productNgPrice','productImage','productDescription']
-   .forEach(id=>document.getElementById(id).value='');
+  if (error) throw error;
 
-  msg.textContent='Product saved successfully.';
-  await loadProducts();
- }catch(error){
-  msg.textContent='Could not add product: '+error.message;
-  alert('Could not add product: '+error.message);
- }finally{
-  btn.disabled=false;
-  btn.textContent='ADD PRODUCT';
- }
+  customersCache = Array.isArray(data) ? data : [];
+  renderCustomers();
 }
 
-async function deleteProduct(id){
- if(!confirm('Are you sure you want to delete this product?'))return;
+function updateOverview() {
+  $("totalOrders").textContent = ordersCache.length;
+  $("pendingPayments").textContent = ordersCache.filter(o =>
+    String(o.payment_status).toLowerCase() === "pending"
+  ).length;
+  $("approvedPayments").textContent = ordersCache.filter(o =>
+    String(o.payment_status).toLowerCase() === "approved"
+  ).length;
+  $("totalProducts").textContent = productsCache.length;
 
- try{
-  await rpc('admin_delete_product',{
-   p_pin:adminPin,
-   p_product_id:id
+  const recent = ordersCache.slice(0,5);
+
+  $("recentOrders").innerHTML = recent.length
+    ? recent.map(order => `
+      <div style="padding:10px 0;border-bottom:1px solid #eee">
+        <b>${escapeHTML(order.customer_name || "Customer")}</b>
+        <br>${escapeHTML(order.product_name || "Product")}
+        <br>${money(order.total_amount,order.currency)}
+        <br>${statusBadge("Payment",order.payment_status)}
+      </div>
+    `).join("")
+    : "No orders found.";
+}
+
+function renderOrders() {
+  const search = ($("orderSearch")?.value || "").toLowerCase();
+  const filter = $("paymentFilter")?.value || "";
+
+  const filtered = ordersCache.filter(order => {
+    const searchable = [
+      order.customer_name,
+      order.customer_email,
+      order.customer_phone,
+      order.product_name,
+      order.id
+    ].join(" ").toLowerCase();
+
+    return searchable.includes(search) &&
+      (!filter || String(order.payment_status).toLowerCase() === filter);
   });
 
-  alert('Product deleted successfully.');
-  await loadProducts();
- }catch(error){
-  alert('Could not delete product: '+error.message);
- }
+  if (!filtered.length) {
+    $("ordersList").innerHTML = '<div class="panel">No matching orders found.</div>';
+    return;
+  }
+
+  $("ordersList").innerHTML = filtered.map(order => {
+    const id = escapeHTML(order.id);
+    const payment = String(order.payment_status || "pending").toLowerCase();
+    const orderStatus = String(order.order_status || "pending").toLowerCase();
+
+    return `
+      <div class="order">
+        <h3>${escapeHTML(order.customer_name || "Customer")}</h3>
+        ${statusBadge("Payment",payment)}
+        ${statusBadge("Order",orderStatus)}
+        <hr>
+        <p><b>Order ID:</b> ${id}</p>
+        <p><b>Email:</b> ${escapeHTML(order.customer_email)}</p>
+        <p><b>Phone:</b> ${escapeHTML(order.customer_phone)}</p>
+        <p><b>Product:</b> ${escapeHTML(order.product_name)}</p>
+        <p><b>Quantity:</b> ${escapeHTML(order.quantity)}</p>
+        <p><b>Total:</b> <b>${money(order.total_amount,order.currency)}</b></p>
+        <p><b>Country:</b> ${escapeHTML(order.country)}</p>
+        <p><b>Payment method:</b> ${escapeHTML(order.payment_method)}</p>
+        <p><b>Payment reference:</b> ${escapeHTML(order.payment_reference)}</p>
+        <p><b>Delivery region:</b> ${escapeHTML(order.delivery_region)}</p>
+        <p><b>Delivery address:</b> ${escapeHTML(order.delivery_address)}</p>
+        <p><b>Customer note:</b> ${escapeHTML(order.customer_note)}</p>
+        <p><b>Order date:</b> ${escapeHTML(dateText(order.created_at))}</p>
+
+        <div class="actions">
+          ${payment === "pending" ? `
+            <button onclick="updateOrder('${id}','approved',null)">Approve Payment</button>
+            <button class="danger" onclick="updateOrder('${id}','rejected',null)">Reject Payment</button>
+          ` : ""}
+          <select id="status-${id}" style="flex:1;min-width:145px;margin:3px">
+            <option value="pending" ${orderStatus==="pending"?"selected":""}>Pending</option>
+            <option value="processing" ${orderStatus==="processing"?"selected":""}>Processing</option>
+            <option value="shipped" ${orderStatus==="shipped"?"selected":""}>Shipped</option>
+            <option value="delivered" ${orderStatus==="delivered"?"selected":""}>Delivered</option>
+            <option value="cancelled" ${orderStatus==="cancelled"?"selected":""}>Cancelled</option>
+          </select>
+          <button class="blue" onclick="saveOrderStatus('${id}')">Update Order</button>
+        </div>
+      </div>
+    `;
+  }).join("");
 }
 
-async function loadCustomers(){
- const box=document.getElementById('customersList');
- box.textContent='Loading customers...';
+async function updateOrder(id, paymentStatus, orderStatus) {
+  let message = paymentStatus === "approved"
+    ? "Have you confirmed that the customer's money has arrived in your Telecel Cash account?"
+    : "Are you sure you want to reject this payment?";
 
- try{
-  customersCache=await rpc('admin_get_customers',{p_pin:adminPin})||[];
+  if (!confirm(message)) return;
 
-  box.innerHTML=customersCache.map(c=>`
-   <div class="item">
-    <strong>${escapeHTML(c.full_name||'Customer')}</strong>
-    <p class="muted">
-     Email: ${escapeHTML(c.email||'Not provided')}<br>
-     Role: ${escapeHTML(c.role||'customer')}<br>
-     Customer ID: ${escapeHTML(c.id)}
-    </p>
-   </div>
-  `).join('')||'No customers found.';
- }catch(error){
-  box.textContent='Customers error: '+error.message;
- }
+  try {
+    const {error} = await db.rpc("admin_update_order", {
+      p_pin: adminPin,
+      p_order_id: id,
+      p_payment_status: paymentStatus,
+      p_order_status: orderStatus
+    });
+
+    if (error) throw error;
+
+    showMessage(
+      paymentStatus === "approved" ? "Payment approved successfully." : "Payment rejected.",
+      "success"
+    );
+
+    await loadOrders();
+  } catch (error) {
+    showMessage("Could not update payment: " + error.message, "error");
+  }
 }
+
+async function saveOrderStatus(id) {
+  const select = $("status-" + id);
+  if (!select) return;
+
+  const newStatus = select.value;
+
+  if (!confirm("Update this order status to " + newStatus + "?")) return;
+
+  try {
+    const {error} = await db.rpc("admin_update_order", {
+      p_pin: adminPin,
+      p_order_id: id,
+      p_payment_status: null,
+      p_order_status: newStatus
+    });
+
+    if (error) throw error;
+
+    showMessage("Order status updated successfully.", "success");
+    await loadOrders();
+  } catch (error) {
+    showMessage("Could not update order: " + error.message, "error");
+  }
+}
+
+function renderProducts() {
+  if (!productsCache.length) {
+    $("productsList").innerHTML = '<div class="panel">No products found.</div>';
+    return;
+  }
+
+  $("productsList").innerHTML = productsCache.map(product => {
+    const image = product.image_url
+      ? `<img src="${escapeHTML(product.image_url)}" alt="${escapeHTML(product.name)}" onerror="this.style.display='none'">`
+      : "";
+
+    return `
+      <div class="product">
+        ${image}
+        <h3>${escapeHTML(product.name)}</h3>
+        <p><b>Ghana:</b> ${money(product.gh_price ?? product.price,"GHS")}</p>
+        <p><b>Nigeria:</b> ${money(product.ng_price,"NGN")}</p>
+        <p class="small">${escapeHTML(product.description || "No description")}</p>
+        <button class="danger" onclick="deleteProduct('${escapeHTML(product.id)}')">Delete Product</button>
+      </div>
+    `;
+  }).join("");
+}
+
+async function addProduct(event) {
+  event.preventDefault();
+
+  const name = $("productName").value.trim();
+  const ghPrice = Number($("ghPrice").value);
+  const ngPrice = Number($("ngPrice").value);
+  const image = $("imageUrl").value.trim();
+  const description = $("productDescription").value.trim();
+
+  if (!name || ghPrice <= 0 || ngPrice <= 0) {
+    showMessage("Enter a product name and valid prices for both countries.", "error");
+    return;
+  }
+
+  $("addProductBtn").disabled = true;
+  $("addProductBtn").textContent = "ADDING...";
+
+  try {
+    const {data,error} = await db.rpc("admin_add_product_v2", {
+      p_pin: adminPin,
+      p_name: name,
+      p_gh_price: ghPrice,
+      p_ng_price: ngPrice,
+      p_image_url: image || null,
+      p_description: description || null
+    });
+
+    if (error) throw error;
+
+    $("productForm").reset();
+    showMessage("Product added successfully.", "success");
+    await loadProducts();
+  } catch (error) {
+    showMessage("Could not add product: " + error.message, "error");
+  } finally {
+    $("addProductBtn").disabled = false;
+    $("addProductBtn").textContent = "ADD PRODUCT";
+  }
+}
+
+async function deleteProduct(id) {
+  const product = productsCache.find(p => p.id === id);
+  if (!confirm("Delete " + (product?.name || "this product") + "?")) return;
+
+  try {
+    const {data,error} = await db.rpc("admin_delete_product", {
+      p_pin: adminPin,
+      p_product_id: id
+    });
+
+    if (error) throw error;
+
+    if (!data) {
+      showMessage("The product was not found or could not be deleted.", "error");
+      return;
+    }
+
+    showMessage("Product deleted successfully.", "success");
+    await loadProducts();
+  } catch (error) {
+    showMessage("Could not delete product: " + error.message, "error");
+  }
+}
+
+function renderCustomers() {
+  const search = ($("customerSearch")?.value || "").toLowerCase();
+
+  const filtered = customersCache.filter(customer => {
+    return [
+      customer.full_name,
+      customer.email,
+      customer.role
+    ].join(" ").toLowerCase().includes(search);
+  });
+
+  if (!filtered.length) {
+    $("customersList").innerHTML = '<div class="panel">No matching customers found.</div>';
+    return;
+  }
+
+  $("customersList").innerHTML = filtered.map(customer => `
+    <div class="customer">
+      <b>${escapeHTML(customer.full_name || "Customer")}</b>
+      <p class="small">${escapeHTML(customer.email)}</p>
+      <span class="status">${escapeHTML(customer.role || "customer")}</span>
+    </div>
+  `).join("");
+}
+
+$("pinInput").addEventListener("keydown", event => {
+  if (event.key === "Enter") login();
+});
 </script>
 </body>
 </html>
