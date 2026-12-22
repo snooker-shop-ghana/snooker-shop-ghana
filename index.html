@@ -10,14 +10,9 @@
 
 <style>
 :root{
- --green:#102d20;
- --green2:#194b35;
- --gold:#d7ad55;
- --cream:#f6f5f0;
- --white:#fff;
- --dark:#17231d;
- --muted:#718078;
- --red:#b83232;
+ --green:#102d20;--green2:#194b35;--gold:#d7ad55;
+ --cream:#f6f5f0;--white:#fff;--dark:#17231d;
+ --muted:#718078;--red:#b83232;
 }
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:var(--cream);color:var(--dark)}
@@ -31,7 +26,6 @@ header{background:var(--green);color:white;padding:16px 5%;display:flex;align-it
 .btn-gold{background:var(--gold);color:#17231d}
 .btn-light{background:white;color:var(--green)}
 .btn-green{background:var(--green);color:white}
-.btn-outline{background:transparent;color:white;border:1px solid #ffffff70}
 .hero{background:linear-gradient(120deg,#0b2118ee,#194b35dd),url("https://images.unsplash.com/photo-1609710228159-0fa9bd7c9b5f?auto=format&fit=crop&w=1600&q=85") center/cover;color:white;padding:75px 7%;min-height:310px}
 .hero h1{font-size:clamp(32px,5vw,55px);max-width:700px;margin:0 0 15px}
 .hero p{max-width:600px;line-height:1.7;color:#e8eee9}
@@ -42,8 +36,8 @@ header{background:var(--green);color:white;padding:16px 5%;display:flex;align-it
 .section-heading h2{margin:0;color:var(--green)}
 .controls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
 .controls input,.controls select{padding:12px;border:1px solid #d8ded9;border-radius:8px;background:white;min-width:180px}
-.categories{display:flex;gap:8px;overflow-x:auto;padding-bottom:12px;margin-bottom:20px}
-.category{white-space:nowrap;border:1px solid #d2d9d3;background:white;color:var(--green);padding:10px 15px;border-radius:30px}
+.categories{display:flex;gap:8px;overflow-x:auto;padding:5px 0 12px;margin-bottom:20px;min-height:48px}
+.category{white-space:nowrap;flex-shrink:0;border:1px solid #d2d9d3;background:white;color:var(--green);padding:10px 15px;border-radius:30px}
 .category.active{background:var(--green);color:white}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:20px}
 .product{background:white;border-radius:13px;overflow:hidden;box-shadow:0 3px 15px #14291b12;display:flex;flex-direction:column}
@@ -83,7 +77,6 @@ footer a{color:var(--gold);text-decoration:none}
 .quantity button{border:0;background:#e9eee9;border-radius:5px;padding:6px 10px}
 .total{font-size:21px;font-weight:900;color:var(--green);text-align:right;margin:18px 0}
 .payment-box{background:#f1f5f1;border-radius:9px;padding:14px;margin:15px 0;font-size:14px;line-height:1.7}
-.hidden{display:none!important}
 .status{padding:12px;border-radius:7px;background:#e8f4eb;color:#205b32;margin:12px 0;font-size:14px}
 .error{background:#fff0f0;color:#a52828}
 .whatsapp{position:fixed;right:17px;bottom:18px;width:56px;height:56px;border-radius:50%;background:#20bf62;color:white;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:27px;box-shadow:0 4px 15px #0003;z-index:50}
@@ -272,12 +265,28 @@ let galleryPhotos = [];
 let galleryIndex = 0;
 
 const categories = [
- "All","Complete Table Sets","Snooker Tables","Cues",
- "Ball Sets","Cue Cases","Lighting","Accessories"
+ "All",
+ "Complete Table Sets",
+ "Snooker Tables",
+ "Cues",
+ "Ball Sets",
+ "Cue Cases",
+ "Lighting",
+ "Accessories"
 ];
 
 document.getElementById("year").textContent = new Date().getFullYear();
 
+/* DISPLAY CATEGORIES IMMEDIATELY */
+function renderCategories(){
+ const area = document.getElementById("categories");
+ area.innerHTML = categories.map(category=>`
+  <button class="category ${selectedCategory===category?'active':''}"
+   onclick="selectCategory('${category}')">${category}</button>
+ `).join("");
+}
+
+/* PRICE FORMATTING */
 function money(amount){
  const value = Number(amount || 0);
  return country === "NG"
@@ -289,7 +298,7 @@ function productPrice(product){
  return Number(country === "NG" ? product.ng_price : product.gh_price) || 0;
 }
 
-/* MULTIPLE IMAGE SUPPORT */
+/* MULTIPLE PRODUCT PHOTOS */
 function getPhotos(product){
  if(!product.image_url) return [];
  return String(product.image_url)
@@ -309,38 +318,55 @@ function escapeHTML(value){
  }[char]));
 }
 
+/* IMPROVED CATEGORY DETECTION */
 function categoryFor(product){
- const name = (product.name || "").toLowerCase();
- if(name.includes("complete") || name.includes("bundle") || name.includes("set")) return "Complete Table Sets";
- if(name.includes("table")) return "Snooker Tables";
- if(name.includes("cue") || name.includes("club")) return name.includes("case") ? "Cue Cases" : "Cues";
- if(name.includes("ball")) return "Ball Sets";
- if(name.includes("case")) return "Cue Cases";
- if(name.includes("light") || name.includes("lamp")) return "Lighting";
+ const name = String(product.name || "").toLowerCase();
+ const description = String(product.description || "").toLowerCase();
+
+ const suppliedCategory = String(
+  product.category || product.category_name || product.product_category || ""
+ ).toLowerCase();
+
+ const text = name + " " + description + " " + suppliedCategory;
+
+ if(/complete table set|complete set|table bundle|snooker bundle/.test(text)) return "Complete Table Sets";
+ if(/\b(bundle|starter pack|family pack|premium pack)\b/.test(text)) return "Complete Table Sets";
+
+ if(/\b(cue case|cue bag|cue holder|cue cover|cue box)\b/.test(text)) return "Cue Cases";
+ if(/\bcase\b/.test(text)) return "Cue Cases";
+
+ if(/\b(ball|balls|ball set|snooker balls)\b/.test(text)) return "Ball Sets";
+
+ if(/\b(light|lighting|lamp|led|table light|scoreboard light)\b/.test(text)) return "Lighting";
+
+ if(/\b(table|snooker table|pool table)\b/.test(text)) return "Snooker Tables";
+
+ if(/\b(cue|cues|cue stick|cue sticks|club)\b/.test(text)) return "Cues";
+
  return "Accessories";
 }
 
+/* LOAD PRODUCTS */
 async function loadProducts(){
  const area = document.getElementById("products");
  area.innerHTML = '<div class="empty">Loading products...</div>';
+
  try{
   const {data,error} = await db.rpc("get_shop_products");
   if(error) throw error;
+
   products = Array.isArray(data) ? data : [];
+
   renderCategories();
   renderProducts();
+
  }catch(error){
   console.error("Product loading error:",error);
+
   area.innerHTML = '<div class="empty">We could not load products right now. Please refresh the page or contact customer support.</div>';
+
   document.getElementById("productTotal").textContent = "Products unavailable";
  }
-}
-
-function renderCategories(){
- document.getElementById("categories").innerHTML = categories.map(category=>`
-  <button class="category ${selectedCategory===category?'active':''}"
-   onclick="selectCategory('${category}')">${category}</button>
- `).join("");
 }
 
 function selectCategory(category){
@@ -349,15 +375,20 @@ function selectCategory(category){
  renderProducts();
 }
 
+/* DISPLAY PRODUCTS */
 function renderProducts(){
  const search = document.getElementById("search").value.toLowerCase().trim();
  const sort = document.getElementById("sort").value;
 
  let list = products.filter(product=>{
-  const matchesSearch = (product.name || "").toLowerCase().includes(search) ||
+  const matchesSearch =
+   (product.name || "").toLowerCase().includes(search) ||
    (product.description || "").toLowerCase().includes(search);
-  const matchesCategory = selectedCategory === "All" ||
+
+  const matchesCategory =
+   selectedCategory === "All" ||
    categoryFor(product) === selectedCategory;
+
   return matchesSearch && matchesCategory;
  });
 
@@ -368,8 +399,9 @@ function renderProducts(){
  document.getElementById("productTotal").textContent = list.length + " products";
 
  const area = document.getElementById("products");
+
  if(!list.length){
-  area.innerHTML = '<div class="empty">No products found. Try another search or category.</div>';
+  area.innerHTML = '<div class="empty">No products found in this category yet. Add products from your admin dashboard or try another category.</div>';
   return;
  }
 
@@ -377,6 +409,7 @@ function renderProducts(){
   const photos = getPhotos(product);
   const firstPhoto = photos[0] || "";
   const photoCount = photos.length;
+
   const image = firstPhoto
    ? `<img src="${escapeHTML(firstPhoto)}" alt="${escapeHTML(product.name)}" loading="lazy" onerror="this.style.display='none'">`
    : `<div style="height:100%;display:flex;align-items:center;justify-content:center;color:#718078">Photo coming soon</div>`;
@@ -401,12 +434,14 @@ function renderProducts(){
  }).join("");
 }
 
-/* GALLERY */
+/* PRODUCT GALLERY */
 function openGallery(productId){
  const product = products.find(item=>String(item.id)===String(productId));
  if(!product) return;
+
  galleryPhotos = getPhotos(product);
  if(!galleryPhotos.length) return;
+
  galleryIndex = 0;
  document.getElementById("galleryTitle").textContent = product.name;
  showGalleryPhoto();
@@ -417,13 +452,16 @@ function showGalleryPhoto(){
  const main = document.getElementById("galleryMain");
  main.src = galleryPhotos[galleryIndex];
  main.alt = "Product photo " + (galleryIndex+1);
+
  document.getElementById("galleryPosition").textContent =
   (galleryIndex+1) + " / " + galleryPhotos.length;
 
  document.getElementById("galleryThumbs").innerHTML =
   galleryPhotos.map((photo,index)=>`
-   <img src="${escapeHTML(photo)}" class="${index===galleryIndex?'selected':''}"
-    onclick="selectGalleryPhoto(${index})" alt="Photo ${index+1}">
+   <img src="${escapeHTML(photo)}"
+    class="${index===galleryIndex?'selected':''}"
+    onclick="selectGalleryPhoto(${index})"
+    alt="Photo ${index+1}">
   `).join("");
 }
 
@@ -431,6 +469,7 @@ function selectGalleryPhoto(index){
  galleryIndex = index;
  showGalleryPhoto();
 }
+
 function movePhoto(direction){
  if(!galleryPhotos.length) return;
  galleryIndex = (galleryIndex + direction + galleryPhotos.length) % galleryPhotos.length;
@@ -443,11 +482,12 @@ function addToCart(productId){
  if(!product) return;
 
  const existing = cart.find(item=>String(item.id)===String(productId));
+
  if(existing) existing.quantity++;
  else cart.push({id:product.id,quantity:1});
 
  updateCart();
- alert(product.name + " added to your cart!");
+ alert(product.name + " added to your order!");
 }
 
 function updateCart(){
@@ -469,16 +509,20 @@ function openCart(){
 
 function renderCart(){
  const area = document.getElementById("cartItems");
+
  if(!cart.length){
   area.innerHTML = '<div class="empty">Your cart is empty.</div>';
  }else{
   area.innerHTML = cart.map(item=>{
    const product = products.find(p=>String(p.id)===String(item.id));
    if(!product) return "";
+
    return `
     <div class="cart-row">
-     <div><strong>${escapeHTML(product.name)}</strong>
-      <small>${money(productPrice(product))} each</small></div>
+     <div>
+      <strong>${escapeHTML(product.name)}</strong>
+      <small>${money(productPrice(product))} each</small>
+     </div>
      <div class="quantity">
       <button onclick="changeQuantity('${escapeHTML(String(item.id))}',-1)">−</button>
       <strong>${item.quantity}</strong>
@@ -488,26 +532,37 @@ function renderCart(){
    `;
   }).join("");
  }
+
  document.getElementById("cartTotal").textContent = "Total: " + money(cartTotal());
 }
 
 function changeQuantity(productId,change){
  const item = cart.find(row=>String(row.id)===String(productId));
  if(!item) return;
+
  item.quantity += change;
- if(item.quantity <= 0) cart = cart.filter(row=>String(row.id)!==String(productId));
+
+ if(item.quantity <= 0){
+  cart = cart.filter(row=>String(row.id)!==String(productId));
+ }
+
  updateCart();
  renderCart();
 }
 
+/* CHECKOUT */
 function openCheckout(){
  if(!cart.length){
-  alert("Please add a product to your cart first.");
+  alert("Please select a product first.");
   return;
  }
+
  closeModal("cartModal");
  renderCheckoutSummary();
- document.getElementById("deliveryCountry").value = country==="NG" ? "Nigeria" : "Ghana";
+
+ document.getElementById("deliveryCountry").value =
+  country==="NG" ? "Nigeria" : "Ghana";
+
  document.getElementById("checkoutModal").classList.add("show");
  updatePaymentInstructions();
 }
@@ -516,12 +571,20 @@ function renderCheckoutSummary(){
  const summary = cart.map(item=>{
   const product = products.find(p=>String(p.id)===String(item.id));
   if(!product) return "";
-  return `<div class="cart-row"><span>${escapeHTML(product.name)} × ${item.quantity}</span><strong>${money(productPrice(product)*item.quantity)}</strong></div>`;
+
+  return `
+   <div class="cart-row">
+    <span>${escapeHTML(product.name)} × ${item.quantity}</span>
+    <strong>${money(productPrice(product)*item.quantity)}</strong>
+   </div>
+  `;
  }).join("");
+
  document.getElementById("checkoutSummary").innerHTML = summary;
  document.getElementById("checkoutTotal").textContent = "Order total: " + money(cartTotal());
 }
 
+/* PAYMENT INSTRUCTIONS */
 function updatePaymentInstructions(){
  const deliveryCountry = document.getElementById("deliveryCountry").value;
  const method = document.getElementById("paymentMethod").value;
@@ -603,6 +666,7 @@ document.getElementById("checkoutForm").addEventListener("submit",async function
   const message = encodeURIComponent(
    "Hello SNOOKER SHOP, I have submitted an order. Please help me confirm the next steps."
   );
+
   window.open("https://wa.me/"+WHATSAPP+"?text="+message,"_blank");
 
  }catch(error){
@@ -620,6 +684,7 @@ function showCheckoutMessage(message,type){
  area.textContent = message;
 }
 
+/* MODALS */
 function closeModal(id){
  document.getElementById(id).classList.remove("show");
 }
@@ -628,13 +693,22 @@ function outsideClose(event,id){
  if(event.target.id===id) closeModal(id);
 }
 
+/* COUNTRY SWITCH */
 function changeCountry(){
  country = document.getElementById("country").value;
  renderProducts();
- if(document.getElementById("cartModal").classList.contains("show")) renderCart();
- if(document.getElementById("checkoutModal").classList.contains("show")) renderCheckoutSummary();
+
+ if(document.getElementById("cartModal").classList.contains("show")){
+  renderCart();
+ }
+
+ if(document.getElementById("checkoutModal").classList.contains("show")){
+  renderCheckoutSummary();
+ }
 }
 
+/* SHOW CATEGORIES BEFORE SUPABASE LOADS */
+renderCategories();
 loadProducts();
 </script>
 </body>
