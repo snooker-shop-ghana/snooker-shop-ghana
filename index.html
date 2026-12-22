@@ -7,16 +7,21 @@
 <meta name="theme-color" content="#102d20">
 <title>SNOOKER SHOP | Snooker Tables & Equipment</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 :root{--green:#102d20;--green2:#194b35;--gold:#d7ad55;--cream:#f6f5f0;--white:#fff;--dark:#17231d;--muted:#718078;--red:#b83232}
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:var(--cream);color:var(--dark)}
-button,input,select,textarea{font:inherit}button{cursor:pointer}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
 header{background:var(--green);color:white;padding:16px 5%;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
-.brand{font-size:24px;font-weight:900;letter-spacing:1px}.brand span{color:var(--gold)}
+.brand{font-size:24px;font-weight:900;letter-spacing:1px}
+.brand span{color:var(--gold)}
 .header-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
 .btn{border:0;border-radius:8px;padding:12px 17px;font-weight:bold}
-.btn-gold{background:var(--gold);color:#17231d}.btn-light{background:white;color:var(--green)}.btn-green{background:var(--green);color:white}
+.btn-gold{background:var(--gold);color:#17231d}
+.btn-light{background:white;color:var(--green)}
+.btn-green{background:var(--green);color:white}
 .hero{background:linear-gradient(120deg,#0b2118ee,#194b35dd),url("https://images.unsplash.com/photo-1609710228159-0fa9bd7c9b5f?auto=format&fit=crop&w=1600&q=85") center/cover;color:white;padding:75px 7%;min-height:310px}
 .hero h1{font-size:clamp(32px,5vw,55px);max-width:700px;margin:0 0 15px}
 .hero p{max-width:600px;line-height:1.7;color:#e8eee9}
@@ -42,7 +47,8 @@ header{background:var(--green);color:white;padding:16px 5%;display:flex;align-it
 .price{font-size:20px;font-weight:900;color:var(--green);margin:8px 0 13px}
 .product-actions{display:flex;gap:8px;flex-wrap:wrap}
 .product-actions button{flex:1;padding:11px 8px;border-radius:7px;border:0;font-weight:bold}
-.view-btn{background:#edf2ee;color:var(--green)}.order-btn{background:var(--gold);color:#17231d}
+.view-btn{background:#edf2ee;color:var(--green)}
+.order-btn{background:var(--gold);color:#17231d}
 .empty{text-align:center;padding:45px 15px;color:var(--muted);grid-column:1/-1}
 .delivery-panel{background:#eaf1eb;border:1px solid #d4e2d5;border-radius:12px;padding:17px;margin:20px 0;color:var(--green);line-height:1.6}
 .delivery-panel strong{font-size:16px}
@@ -70,18 +76,51 @@ footer a{color:var(--gold);text-decoration:none}
 .payment-box{background:#f1f5f1;border-radius:9px;padding:14px;margin:15px 0;font-size:14px;line-height:1.7}
 .status{padding:12px;border-radius:7px;background:#e8f4eb;color:#205b32;margin:12px 0;font-size:14px}
 .error{background:#fff0f0;color:#a52828}
-.whatsapp{position:fixed;right:17px;bottom:18px;width:56px;height:56px;border-radius:50%;background:#20bf62;color:white;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:27px;box-shadow:0 4px 15px #0003;z-index:50}
+
+/* FLOATING WHATSAPP BUTTON */
+.whatsapp{
+ position:fixed;
+ right:17px;
+ bottom:18px;
+ width:58px;
+ height:58px;
+ border-radius:50%;
+ background:#20bf62;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ text-decoration:none;
+ box-shadow:0 4px 15px #0004;
+ z-index:2000;
+ transition:transform .2s ease;
+}
+.whatsapp:hover{transform:scale(1.08)}
+.whatsapp svg{
+ width:35px;
+ height:35px;
+ display:block;
+ fill:white;
+}
+
 @media(max-width:600px){
- header{padding:14px}.brand{font-size:20px}.hero{padding:55px 22px}.container{padding:23px 13px}
+ header{padding:14px}
+ .brand{font-size:20px}
+ .hero{padding:55px 22px}
+ .container{padding:23px 13px}
  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
- .product-image{height:145px}.product-info{padding:11px}.product-info h3{font-size:14px}
- .product-info p{font-size:12px}.price{font-size:16px}
- .product-actions{flex-direction:column}.product-actions button{width:100%}
+ .product-image{height:145px}
+ .product-info{padding:11px}
+ .product-info h3{font-size:14px}
+ .product-info p{font-size:12px}
+ .price{font-size:16px}
+ .product-actions{flex-direction:column}
+ .product-actions button{width:100%}
  .controls input,.controls select{width:100%;min-width:0}
  .modal-box{padding:16px}
 }
 </style>
 </head>
+
 <body>
 
 <header>
@@ -104,27 +143,45 @@ footer a{color:var(--gold);text-decoration:none}
 </section>
 
 <main class="container" id="shop">
- <div class="section-heading"><h2>Explore Our Products</h2><span id="productTotal">Loading products...</span></div>
- <div class="delivery-panel"><strong>🚚 Delivery in 1–3 Days</strong><br>We aim to deliver within 1–3 days in eligible areas. Actual timing depends on your delivery location and product availability.</div>
+ <div class="section-heading">
+  <h2>Explore Our Products</h2>
+  <span id="productTotal">Loading products...</span>
+ </div>
+
+ <div class="delivery-panel">
+  <strong>🚚 Delivery in 1–3 Days</strong><br>
+  We aim to deliver within 1–3 days in eligible areas. Actual timing depends on your delivery location and product availability.
+ </div>
 
  <div class="section-heading"><h2 id="listingHeading">All Products</h2></div>
+
  <div class="controls">
   <input id="search" type="search" placeholder="Search by product, colour, size or style..." oninput="renderProducts()">
   <select id="styleFilter" onchange="renderProducts()">
    <option value="all">All colours and styles</option>
-   <option value="green">Green cloth</option><option value="blue">Blue cloth</option>
-   <option value="red">Red cloth</option><option value="black">Black finish</option>
-   <option value="brown">Brown finish</option><option value="purple">Purple cloth</option>
-   <option value="burgundy">Burgundy cloth</option><option value="grey">Grey finish</option>
-   <option value="gold">Gold / Luxury</option><option value="wood">Wooden finish</option>
-   <option value="compact">Compact / Home</option><option value="7ft">7ft tables</option>
-   <option value="8ft">8ft tables</option><option value="9ft">9ft tables</option>
+   <option value="green">Green cloth</option>
+   <option value="blue">Blue cloth</option>
+   <option value="red">Red cloth</option>
+   <option value="black">Black finish</option>
+   <option value="brown">Brown finish</option>
+   <option value="purple">Purple cloth</option>
+   <option value="burgundy">Burgundy cloth</option>
+   <option value="grey">Grey finish</option>
+   <option value="gold">Gold / Luxury</option>
+   <option value="wood">Wooden finish</option>
+   <option value="compact">Compact / Home</option>
+   <option value="7ft">7ft tables</option>
+   <option value="8ft">8ft tables</option>
+   <option value="9ft">9ft tables</option>
   </select>
   <select id="sort" onchange="renderProducts()">
-   <option value="default">Sort products</option><option value="low">Price: Low to High</option>
-   <option value="high">Price: High to Low</option><option value="name">Name: A to Z</option>
+   <option value="default">Sort products</option>
+   <option value="low">Price: Low to High</option>
+   <option value="high">Price: High to Low</option>
+   <option value="name">Name: A to Z</option>
   </select>
  </div>
+
  <div class="categories" id="categories"></div>
  <div class="grid" id="products"><div class="empty">Loading our products...</div></div>
 </main>
@@ -138,14 +195,33 @@ footer a{color:var(--gold);text-decoration:none}
  <p>© <span id="year"></span> SNOOKER SHOP. All rights reserved.</p>
 </footer>
 
-<a class="whatsapp" href="https://wa.me/15814047620" target="_blank" rel="noopener" aria-label="WhatsApp support">✆</a>
+<!-- PROPER WHITE WHATSAPP LOGO -->
+<a class="whatsapp"
+   href="https://wa.me/15814047620"
+   target="_blank"
+   rel="noopener noreferrer"
+   aria-label="WhatsApp support">
+
+ <svg xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 32 32"
+      aria-hidden="true">
+  <path d="M16 2.4A13.5 13.5 0 0 0 4.4 22.8l-1.8 6.5 6.8-1.8A13.5 13.5 0 1 0 16 2.4Zm0 24.6a11 11 0 0 1-5.6-1.5l-.4-.2-4.1 1.1 1.1-4-.3-.4A11 11 0 1 1 16 27Zm6.1-8.3c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a9 9 0 0 1-2.7-1.7 10 10 0 0 1-1.8-2.3c-.2-.3 0-.5.2-.7l.5-.6c.2-.2.2-.4.3-.6.1-.2 0-.4 0-.6s-.7-1.7-1-2.3c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4s-1.2 1.2-1.2 2.8 1.2 3.2 1.4 3.4 2.4 3.7 5.8 5.1c.8.4 1.5.6 2 .7.8.3 1.6.2 2.2.1.7-.1 1.9-.8 2.2-1.6.3-.8.3-1.5.2-1.6s-.3-.3-.6-.5Z"/>
+ </svg>
+</a>
 
 <!-- PRODUCT GALLERY -->
 <div class="modal" id="galleryModal" onclick="outsideClose(event,'galleryModal')">
  <div class="modal-box">
-  <div class="modal-head"><h2 id="galleryTitle">Product photos</h2><button class="close" onclick="closeModal('galleryModal')">×</button></div>
+  <div class="modal-head">
+   <h2 id="galleryTitle">Product photos</h2>
+   <button class="close" onclick="closeModal('galleryModal')">×</button>
+  </div>
   <img id="galleryMain" class="gallery-image" src="" alt="Product photo">
-  <div class="gallery-controls"><button onclick="movePhoto(-1)">← Previous</button><span id="galleryPosition">1 / 1</span><button onclick="movePhoto(1)">Next →</button></div>
+  <div class="gallery-controls">
+   <button onclick="movePhoto(-1)">← Previous</button>
+   <span id="galleryPosition">1 / 1</span>
+   <button onclick="movePhoto(1)">Next →</button>
+  </div>
   <div class="gallery-thumbs" id="galleryThumbs"></div>
  </div>
 </div>
@@ -651,5 +727,6 @@ function outsideClose(event,id){
 renderCategories();
 loadProducts();
 </script>
+
 </body>
 </html>
