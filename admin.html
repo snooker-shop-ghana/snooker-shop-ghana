@@ -63,6 +63,48 @@ footer{text-align:center;padding:25px;color:#718078;font-size:12px}
 .monitorStatus{font-size:11px;color:#d2e7d9;margin-top:5px}
 .newOrderToast{position:fixed;top:15px;left:50%;transform:translateX(-50%);width:min(92%,420px);background:#176b42;color:white;padding:15px;border-radius:12px;box-shadow:0 5px 20px #0003;z-index:200;font-size:14px;text-align:center}
 .newOrderToast button{background:white;color:#176b42;margin-top:8px}
+
+/* NEW: ORDER PRODUCT PHOTOS */
+.order-product-photo{
+ width:100%;
+ max-height:240px;
+ height:220px;
+ object-fit:contain;
+ background:#f3f5f3;
+ border-radius:10px;
+ display:block;
+ margin:12px 0;
+}
+.recent-order-row{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ padding:12px 0;
+ border-bottom:1px solid #eee;
+}
+.recent-order-photo{
+ width:76px;
+ height:68px;
+ object-fit:contain;
+ background:#f3f5f3;
+ border-radius:8px;
+ flex-shrink:0;
+}
+.recent-order-details{min-width:0;flex:1}
+.recent-order-details p{margin:4px 0;font-size:13px;overflow-wrap:anywhere}
+.no-order-photo{
+ width:76px;
+ height:68px;
+ flex-shrink:0;
+ display:grid;
+ place-items:center;
+ text-align:center;
+ padding:5px;
+ background:#f3f5f3;
+ color:#718078;
+ border-radius:8px;
+ font-size:11px;
+}
 @media(max-width:700px){.grid{grid-template-columns:repeat(2,1fr)}.product-grid{grid-template-columns:repeat(2,1fr)}.container{padding:10px}}
 @media(max-width:390px){.product-grid{grid-template-columns:1fr}}
 </style>
@@ -226,6 +268,30 @@ function previewProductPhotos(){
 }
 $("imageUrls").addEventListener("input",previewProductPhotos);
 
+/* NEW: ORDER PHOTO DISPLAY HELPER */
+function orderPhotoHTML(order){
+ const photos=getProductPhotos(order.product_image);
+ if(!photos.length){
+  return `<div class="photoHelp">No product photo was saved with this order.</div>`;
+ }
+ return `<img class="order-product-photo"
+  src="${escapeHTML(photos[0])}"
+  alt="${escapeHTML(order.product_name||"Ordered product")}"
+  loading="lazy"
+  onerror="this.style.display='none'">`;
+}
+function recentOrderPhotoHTML(order){
+ const photos=getProductPhotos(order.product_image);
+ if(!photos.length){
+  return `<div class="no-order-photo">No photo</div>`;
+ }
+ return `<img class="recent-order-photo"
+  src="${escapeHTML(photos[0])}"
+  alt="${escapeHTML(order.product_name||"Product")}"
+  loading="lazy"
+  onerror="this.style.display='none'">`;
+}
+
 /* NOTIFICATIONS */
 function playNotificationSound(){
  try{
@@ -327,8 +393,19 @@ function updateOverview(){
  $("pendingPayments").textContent=ordersCache.filter(o=>String(o.payment_status).toLowerCase()==="pending").length;
  $("approvedPayments").textContent=ordersCache.filter(o=>String(o.payment_status).toLowerCase()==="approved").length;
  $("totalProducts").textContent=productsCache.length;
+
  const recent=ordersCache.slice(0,5);
- $("recentOrders").innerHTML=recent.length?recent.map(o=>`<div style="padding:10px 0;border-bottom:1px solid #eee"><b>${escapeHTML(o.customer_name||"Customer")}</b><br>${escapeHTML(o.product_name||"Product")}<br>${money(o.total_amount,o.currency)}<br>${statusBadge("Payment",o.payment_status)}</div>`).join(""):"No orders found.";
+ $("recentOrders").innerHTML=recent.length?recent.map(o=>`
+  <div class="recent-order-row">
+   ${recentOrderPhotoHTML(o)}
+   <div class="recent-order-details">
+    <b>${escapeHTML(o.customer_name||"Customer")}</b>
+    <p>${escapeHTML(o.product_name||"Product")}</p>
+    <p><b>${money(o.total_amount,o.currency)}</b></p>
+    ${statusBadge("Payment",o.payment_status)}
+   </div>
+  </div>
+ `).join(""):"No orders found.";
 }
 
 /* ORDERS */
@@ -339,7 +416,9 @@ function renderOrders(){
  $("ordersList").innerHTML=filtered.map(o=>{
   const id=escapeHTML(o.id),p=String(o.payment_status||"pending").toLowerCase(),s=String(o.order_status||"pending").toLowerCase();
   return `<div class="order"><h3>${escapeHTML(o.customer_name||"Customer")}</h3>${statusBadge("Payment",p)}${statusBadge("Order",s)}<hr>
-  <p><b>Order ID:</b> ${id}</p><p><b>Email:</b> ${escapeHTML(o.customer_email)}</p><p><b>Phone:</b> ${escapeHTML(o.customer_phone)}</p>
+  <p><b>Order ID:</b> ${id}</p>
+  ${orderPhotoHTML(o)}
+  <p><b>Email:</b> ${escapeHTML(o.customer_email)}</p><p><b>Phone:</b> ${escapeHTML(o.customer_phone)}</p>
   <p><b>Product:</b> ${escapeHTML(o.product_name)}</p><p><b>Quantity:</b> ${escapeHTML(o.quantity)}</p><p><b>Total:</b> <b>${money(o.total_amount,o.currency)}</b></p>
   <p><b>Country:</b> ${escapeHTML(o.country)}</p><p><b>Payment method:</b> ${escapeHTML(o.payment_method)}</p><p><b>Payment reference:</b> ${escapeHTML(o.payment_reference)}</p>
   <p><b>Delivery region:</b> ${escapeHTML(o.delivery_region)}</p><p><b>Delivery address:</b> ${escapeHTML(o.delivery_address)}</p><p><b>Customer note:</b> ${escapeHTML(o.customer_note)}</p><p><b>Order date:</b> ${escapeHTML(dateText(o.created_at))}</p>
@@ -394,8 +473,6 @@ async function addProduct(event){
  if(!photos.length){showMessage("Please add at least one valid photo URL.","error");return}
  $("addProductBtn").disabled=true;$("addProductBtn").textContent="ADDING...";
  try{
-  /* Category is stored in the existing description field.
-     No new database column or table is required. */
   const savedDescription=`[[SHOP_CATEGORY:${category}]]${description?" "+description:""}`;
   const {error}=await db.rpc("admin_add_product_v2",{
    p_pin:adminPin,p_name:name,p_gh_price:gh,p_ng_price:ng,
