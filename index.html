@@ -289,10 +289,7 @@ function productPrice(product){
  return Number(country === "NG" ? product.ng_price : product.gh_price) || 0;
 }
 
-/* MULTIPLE IMAGE SUPPORT
-   Existing image_url values still work.
-   Multiple image URLs are separated by |.
-*/
+/* MULTIPLE IMAGE SUPPORT */
 function getPhotos(product){
  if(!product.image_url) return [];
  return String(product.image_url)
@@ -396,7 +393,7 @@ function renderProducts(){
      <div class="price">${money(productPrice(product))}</div>
      <div class="product-actions">
       ${photoCount ? `<button class="view-btn" onclick="openGallery('${escapeHTML(String(product.id))}')">VIEW PHOTOS</button>` : ""}
-      <button class="order-btn" onclick="addToCart('${escapeHTML(String(product.id))}')">ADD TO CART</button>
+      <button class="order-btn" onclick="addToCart('${escapeHTML(String(product.id))}')">ORDER NOW</button>
      </div>
     </div>
    </article>
