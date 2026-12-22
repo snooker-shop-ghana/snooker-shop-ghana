@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SNOOKER SHOP | Admin Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -18,10 +18,7 @@ input,textarea,select{width:100%;padding:12px;border:1px solid #d5dce0;border-ra
 textarea{min-height:80px;resize:vertical}
 button{border:0;padding:11px 14px;border-radius:8px;background:#176b42;color:white;font-weight:bold;cursor:pointer;margin:3px}
 button:disabled{opacity:.5;cursor:not-allowed}
-.secondary{background:#52616b}
-.danger{background:#c0392b}
-.warning{background:#b7791f}
-.blue{background:#2365a8}
+.secondary{background:#52616b}.danger{background:#c0392b}.warning{background:#b7791f}.blue{background:#2365a8}
 .tabs{display:flex;gap:7px;overflow-x:auto;margin:15px 0}
 .tabs button{white-space:nowrap;background:#dce5df;color:#183c2a}
 .tabs button.active{background:#176b42;color:white}
@@ -29,7 +26,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .stat strong{display:block;font-size:25px;margin-top:8px}
 .stat span{font-size:13px;color:#63716a}
 .small{font-size:13px;color:#64716b;line-height:1.6}
-.status{display:inline-block;padding:5px 9px;border-radius:20px;background:#edf1ee;font-size:12px;font-weight:bold;margin:3px 3px 3px 0}
+.status{display:inline-block;padding:5px 9px;border-radius:20px;background:#edf1ee;font-size:12px;font-weight:bold;margin:3px}
 .pending{background:#fff1cf;color:#805600}
 .approved,.delivered{background:#d9f4e2;color:#176b42}
 .rejected,.cancelled{background:#ffe0df;color:#a32925}
@@ -47,43 +44,10 @@ label{font-size:13px;font-weight:bold}
 hr{border:0;border-top:1px solid #edf0ed;margin:13px 0}
 #loginBox{max-width:400px;margin:65px auto}
 footer{text-align:center;padding:25px;color:#718078;font-size:12px}
-
-/* MULTI-PHOTO PREVIEW */
-.photoPreview{
- display:grid;
- grid-template-columns:repeat(auto-fill,minmax(85px,1fr));
- gap:9px;
- margin:10px 0;
-}
-.photoPreview img{
- width:100%;
- height:85px;
- object-fit:cover;
- border-radius:8px;
- background:#f0f2f0;
- border:1px solid #dce3de;
-}
-.photoCount{
- display:inline-block;
- padding:7px 11px;
- border-radius:20px;
- background:#e5f2e9;
- color:#176b42;
- font-size:12px;
- font-weight:bold;
- margin:5px 0 10px;
-}
-.photoHelp{
- background:#f1f5f2;
- padding:12px;
- border-radius:8px;
- color:#52645a;
- font-size:13px;
- line-height:1.6;
- margin:8px 0;
-}
-
-/* NEW ORDER NOTIFICATIONS */
+.photoPreview{display:grid;grid-template-columns:repeat(auto-fill,minmax(85px,1fr));gap:9px;margin:10px 0}
+.photoPreview img{width:100%;height:85px;object-fit:cover;border-radius:8px;background:#f0f2f0;border:1px solid #dce3de}
+.photoCount{display:inline-block;padding:7px 11px;border-radius:20px;background:#e5f2e9;color:#176b42;font-size:12px;font-weight:bold;margin:5px 0 10px}
+.photoHelp{background:#f1f5f2;padding:12px;border-radius:8px;color:#52645a;font-size:13px;line-height:1.6;margin:8px 0}
 .adminTop{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .notificationArea{position:relative}
 .bellButton{background:#244c38;font-size:20px;padding:10px 14px;position:relative}
@@ -99,27 +63,17 @@ footer{text-align:center;padding:25px;color:#718078;font-size:12px}
 .monitorStatus{font-size:11px;color:#d2e7d9;margin-top:5px}
 .newOrderToast{position:fixed;top:15px;left:50%;transform:translateX(-50%);width:min(92%,420px);background:#176b42;color:white;padding:15px;border-radius:12px;box-shadow:0 5px 20px #0003;z-index:200;font-size:14px;text-align:center}
 .newOrderToast button{background:white;color:#176b42;margin-top:8px}
-
-@media(max-width:700px){
- .grid{grid-template-columns:repeat(2,1fr)}
- .product-grid{grid-template-columns:repeat(2,1fr)}
- .container{padding:10px}
-}
-@media(max-width:390px){
- .product-grid{grid-template-columns:1fr}
-}
+@media(max-width:700px){.grid{grid-template-columns:repeat(2,1fr)}.product-grid{grid-template-columns:repeat(2,1fr)}.container{padding:10px}}
+@media(max-width:390px){.product-grid{grid-template-columns:1fr}}
 </style>
 </head>
-
 <body>
-
 <header>
  <h2>🎱 SNOOKER SHOP</h2>
  <p>Administrator Dashboard</p>
 </header>
 
 <div class="container">
-
 <section id="loginBox" class="panel">
  <h2>Admin Login</h2>
  <p class="small">Enter your administrator PIN to access the dashboard.</p>
@@ -130,842 +84,349 @@ footer{text-align:center;padding:25px;color:#718078;font-size:12px}
 </section>
 
 <section id="dashboard" class="hidden">
-
-<div class="adminTop">
- <div>
-  <h2 style="margin:8px 0">Admin Dashboard</h2>
-  <span class="small">Manage your shop orders and products.</span>
-  <div class="monitorStatus" id="monitorStatus">Order monitoring is active</div>
- </div>
-
- <div style="display:flex;align-items:center;gap:8px">
-  <div class="notificationArea">
-   <button class="bellButton" onclick="toggleNotifications()" aria-label="Notifications">
-    🔔
-    <span id="bellCount" class="bellCount hidden">0</span>
-   </button>
-   <div id="notificationPanel" class="notificationPanel hidden">
-    <div class="notificationHeading">
-     <h3>New Order Alerts</h3>
-     <button class="secondary" onclick="markNotificationsRead()">Mark read</button>
-    </div>
-    <hr>
-    <div id="notificationList" class="notificationEmpty">No new notifications.</div>
-   </div>
+ <div class="adminTop">
+  <div>
+   <h2 style="margin:8px 0">Admin Dashboard</h2>
+   <span class="small">Manage shop orders, categories and products.</span>
+   <div class="monitorStatus" id="monitorStatus">Order monitoring is active</div>
   </div>
-  <button class="danger" onclick="logout()">Logout</button>
- </div>
-</div>
-
-<div class="tabs">
- <button class="active" onclick="showTab('overview',this)">Overview</button>
- <button onclick="showTab('orders',this)">Orders</button>
- <button onclick="showTab('products',this)">Products</button>
- <button onclick="showTab('customers',this)">Customers</button>
-</div>
-
-<div id="globalMessage" class="notice hidden"></div>
-
-<section id="overview" class="tabContent">
- <div class="grid">
-  <div class="stat"><span>Total Orders</span><strong id="totalOrders">0</strong></div>
-  <div class="stat"><span>Pending Payments</span><strong id="pendingPayments">0</strong></div>
-  <div class="stat"><span>Approved Payments</span><strong id="approvedPayments">0</strong></div>
-  <div class="stat"><span>Total Products</span><strong id="totalProducts">0</strong></div>
- </div>
-
- <div class="panel">
-  <h3>Payment Account</h3>
-  <p><b>Payment method:</b> Telecel Cash</p>
-  <p><b>Account name:</b> Joycelyn Obeng</p>
-  <p><b>Telecel Cash number:</b> 0501101288</p>
-  <p class="small">Always check your Telecel Cash account and confirm that the money has arrived before approving a payment.</p>
- </div>
-
- <div class="panel">
-  <h3>Recent Orders</h3>
-  <div id="recentOrders" class="small">Loading orders...</div>
- </div>
-
- <button class="secondary" onclick="refreshAll()">Refresh Dashboard</button>
-</section>
-
-<section id="orders" class="tabContent hidden">
- <h3>Customer Orders</h3>
- <input id="orderSearch" placeholder="Search customer, email, product or order ID..." oninput="renderOrders()">
- <select id="paymentFilter" onchange="renderOrders()">
-  <option value="">All Payment Statuses</option>
-  <option value="pending">Pending Payment</option>
-  <option value="approved">Approved Payment</option>
-  <option value="rejected">Rejected Payment</option>
- </select>
- <div id="ordersList">Loading orders...</div>
-</section>
-
-<section id="products" class="tabContent hidden">
-
- <div class="panel">
-  <h3>Add New Product</h3>
-
-  <form id="productForm" onsubmit="addProduct(event)">
-
-   <label>Product Name</label>
-   <input id="productName" required placeholder="Enter product name">
-
-   <label>Ghana Price (GH₵)</label>
-   <input id="ghPrice" type="number" min="0.01" step="0.01" required placeholder="Example: 500">
-
-   <label>Nigeria Price (₦)</label>
-   <input id="ngPrice" type="number" min="0.01" step="0.01" required placeholder="Example: 500000">
-
-   <label>Product Photo URLs</label>
-   <textarea id="imageUrls" placeholder="Paste your first photo URL here&#10;Paste your second photo URL here&#10;Paste your third photo URL here"></textarea>
-
-   <div class="photoHelp">
-    <b>How to add multiple photos:</b><br>
-    Paste one photo URL on each line. You can also separate URLs with the | symbol. The customer website will display them in a photo gallery.
+  <div style="display:flex;align-items:center;gap:8px">
+   <div class="notificationArea">
+    <button class="bellButton" onclick="toggleNotifications()" aria-label="Notifications">🔔<span id="bellCount" class="bellCount hidden">0</span></button>
+    <div id="notificationPanel" class="notificationPanel hidden">
+     <div class="notificationHeading"><h3>New Order Alerts</h3><button class="secondary" onclick="markNotificationsRead()">Mark read</button></div>
+     <hr><div id="notificationList" class="notificationEmpty">No new notifications.</div>
+    </div>
    </div>
-
-   <div id="photoCount" class="photoCount">0 photos added</div>
-   <div id="photoPreview" class="photoPreview"></div>
-
-   <label>Product Description</label>
-   <textarea id="productDescription" placeholder="Describe the product"></textarea>
-
-   <button id="addProductBtn" type="submit">ADD PRODUCT</button>
-  </form>
+   <button class="danger" onclick="logout()">Logout</button>
+  </div>
  </div>
 
- <h3>Product Catalogue</h3>
- <div id="productsList" class="product-grid">Loading products...</div>
-</section>
+ <div class="tabs">
+  <button class="active" onclick="showTab('overview',this)">Overview</button>
+  <button onclick="showTab('orders',this)">Orders</button>
+  <button onclick="showTab('products',this)">Products</button>
+  <button onclick="showTab('customers',this)">Customers</button>
+ </div>
 
-<section id="customers" class="tabContent hidden">
- <h3>Registered Customers</h3>
- <input id="customerSearch" placeholder="Search customers..." oninput="renderCustomers()">
- <div id="customersList">Loading customers...</div>
-</section>
+ <div id="globalMessage" class="notice hidden"></div>
 
+ <section id="overview" class="tabContent">
+  <div class="grid">
+   <div class="stat"><span>Total Orders</span><strong id="totalOrders">0</strong></div>
+   <div class="stat"><span>Pending Payments</span><strong id="pendingPayments">0</strong></div>
+   <div class="stat"><span>Approved Payments</span><strong id="approvedPayments">0</strong></div>
+   <div class="stat"><span>Total Products</span><strong id="totalProducts">0</strong></div>
+  </div>
+  <div class="panel">
+   <h3>Payment Account</h3>
+   <p><b>Payment method:</b> Telecel Cash</p>
+   <p><b>Account name:</b> Joycelyn Obeng</p>
+   <p><b>Telecel Cash number:</b> 0501101288</p>
+   <p class="small">Always check your Telecel Cash account and confirm that the money has arrived before approving a payment.</p>
+  </div>
+  <div class="panel"><h3>Recent Orders</h3><div id="recentOrders" class="small">Loading orders...</div></div>
+  <button class="secondary" onclick="refreshAll()">Refresh Dashboard</button>
+ </section>
+
+ <section id="orders" class="tabContent hidden">
+  <h3>Customer Orders</h3>
+  <input id="orderSearch" placeholder="Search customer, email, product or order ID..." oninput="renderOrders()">
+  <select id="paymentFilter" onchange="renderOrders()">
+   <option value="">All Payment Statuses</option>
+   <option value="pending">Pending Payment</option>
+   <option value="approved">Approved Payment</option>
+   <option value="rejected">Rejected Payment</option>
+  </select>
+  <div id="ordersList">Loading orders...</div>
+ </section>
+
+ <section id="products" class="tabContent hidden">
+  <div class="panel">
+   <h3>Add New Product</h3>
+   <form id="productForm" onsubmit="addProduct(event)">
+    <label>Product Name</label>
+    <input id="productName" required placeholder="Enter product name">
+
+    <label>Product Category *</label>
+    <select id="productCategory" required>
+     <option value="">Choose a category</option>
+     <option>Imported Snooker Tables</option>
+     <option>Complete Table Sets</option>
+     <option>Snooker Tables</option>
+     <option>Cues</option>
+     <option>Ball Sets</option>
+     <option>Cue Cases</option>
+     <option>Lighting</option>
+     <option>Accessories</option>
+    </select>
+    <div class="photoHelp">Choose the category that customers should see this product under on the homepage.</div>
+
+    <label>Ghana Price (GH₵)</label>
+    <input id="ghPrice" type="number" min="0.01" step="0.01" required placeholder="Example: 500">
+
+    <label>Nigeria Price (₦)</label>
+    <input id="ngPrice" type="number" min="0.01" step="0.01" required placeholder="Example: 500000">
+
+    <label>Product Photo URLs</label>
+    <textarea id="imageUrls" placeholder="Paste first photo URL here&#10;Paste second photo URL here&#10;Paste third photo URL here"></textarea>
+    <div class="photoHelp"><b>Multiple photos:</b><br>Paste one photo URL on each line, or separate URLs with the | symbol. Customers can browse them in the product gallery.</div>
+    <div id="photoCount" class="photoCount">0 photos added</div>
+    <div id="photoPreview" class="photoPreview"></div>
+
+    <label>Product Description</label>
+    <textarea id="productDescription" placeholder="Describe the product, colour, size and included accessories"></textarea>
+    <button id="addProductBtn" type="submit">ADD PRODUCT</button>
+   </form>
+  </div>
+  <h3>Product Catalogue</h3>
+  <div id="productsList" class="product-grid">Loading products...</div>
+ </section>
+
+ <section id="customers" class="tabContent hidden">
+  <h3>Registered Customers</h3>
+  <input id="customerSearch" placeholder="Search customers..." oninput="renderCustomers()">
+  <div id="customersList">Loading customers...</div>
+ </section>
 </section>
 </div>
 
 <div id="newOrderToast" class="newOrderToast hidden"></div>
-
 <footer>SNOOKER SHOP · Admin Dashboard</footer>
 
 <script>
-const SUPABASE_URL = "https://fimnexjtfljfkslcycsy.supabase.co";
-const SUPABASE_KEY = "sb_publishable_u1zEF_shvOXpJL-e7TyRCA_zfpe-3Sv";
+const SUPABASE_URL="https://fimnexjtfljfkslcycsy.supabase.co";
+const SUPABASE_KEY="sb_publishable_u1zEF_shvOXpJL-e7TyRCA_zfpe-3Sv";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false}});
 
-const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
- auth:{persistSession:false}
-});
+let adminPin="",ordersCache=[],productsCache=[],customersCache=[];
+let knownOrderIds=new Set(),newNotifications=[],pollingTimer=null,toastTimer=null;
+let firstOrderLoad=true,pollingBusy=false,audioContext=null;
 
-let adminPin = "";
-let ordersCache = [];
-let productsCache = [];
-let customersCache = [];
+function $(id){return document.getElementById(id)}
+function escapeHTML(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function money(amount,currency){return(currency==="NGN"?"₦":"GH₵")+Number(amount||0).toLocaleString("en",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function dateText(value){if(!value)return"Not available";const d=new Date(value);return isNaN(d)?"Not available":d.toLocaleString()}
+function showMessage(message,type){const b=$("globalMessage");b.textContent=message;b.className="notice "+(type||"");b.classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"})}
+function hideMessage(){$("globalMessage").classList.add("hidden")}
+function statusClass(v){v=String(v||"pending").toLowerCase();if(["approved","delivered"].includes(v))return"approved";if(["rejected","cancelled"].includes(v))return"rejected";if(["processing","shipped"].includes(v))return"processing";return"pending"}
+function statusBadge(label,value){return`<span class="status ${statusClass(value)}">${escapeHTML(label)}: ${escapeHTML(value||"pending")}</span>`}
 
-let knownOrderIds = new Set();
-let newNotifications = [];
-let pollingTimer = null;
-let toastTimer = null;
-let firstOrderLoad = true;
-let pollingBusy = false;
-let audioContext = null;
-
-function $(id){
- return document.getElementById(id);
+/* PRODUCT PHOTO URLS */
+function getProductPhotos(value){
+ if(!value)return[];
+ return String(value).split(/[\n|]+/).map(x=>x.trim()).filter(url=>{
+  try{const u=new URL(url);return u.protocol==="https:"||u.protocol==="http:"}catch(e){return false}
+ });
 }
-
-function escapeHTML(value){
- return String(value ?? "").replace(/[&<>"']/g,char=>({
-  "&":"&amp;",
-  "<":"&lt;",
-  ">":"&gt;",
-  '"':"&quot;",
-  "'":"&#39;"
- }[char]));
-}
-
-function money(amount,currency){
- const number = Number(amount || 0);
- return (currency==="NGN"?"₦":"GH₵")+
-  number.toLocaleString("en",{
-   minimumFractionDigits:2,
-   maximumFractionDigits:2
-  });
-}
-
-function dateText(value){
- if(!value) return "Not available";
- const date = new Date(value);
- return isNaN(date.getTime())?"Not available":date.toLocaleString();
-}
-
-function showMessage(message,type){
- const box = $("globalMessage");
- box.textContent = message;
- box.className = "notice "+(type||"");
- box.classList.remove("hidden");
- window.scrollTo({top:0,behavior:"smooth"});
-}
-
-function hideMessage(){
- $("globalMessage").classList.add("hidden");
-}
-
-function statusClass(value){
- const s = String(value||"pending").toLowerCase();
- if(["approved","delivered"].includes(s)) return "approved";
- if(["rejected","cancelled"].includes(s)) return "rejected";
- if(["processing","shipped"].includes(s)) return "processing";
- return "pending";
-}
-
-function statusBadge(label,value){
- return `<span class="status ${statusClass(value)}">${escapeHTML(label)}: ${escapeHTML(value||"pending")}</span>`;
-}
-
-/* MULTI-PHOTO URL FUNCTIONS */
-function getProductPhotos(imageValue){
- if(!imageValue) return [];
-
- return String(imageValue)
-  .split(/[\n|]+/)
-  .map(url=>url.trim())
-  .filter(url=>{
-   try{
-    const parsed = new URL(url);
-    return parsed.protocol==="https:" || parsed.protocol==="http:";
-   }catch(error){
-    return false;
-   }
-  });
-}
-
 function previewProductPhotos(){
- const urls = getProductPhotos($("imageUrls").value);
-
- $("photoCount").textContent =
-  urls.length+" photo"+(urls.length===1?"":"s")+" added";
-
- $("photoPreview").innerHTML = urls.map((url,index)=>`
-  <div>
-   <img src="${escapeHTML(url)}" alt="Product photo ${index+1}"
-    onerror="this.style.opacity='.25';this.title='Image could not load'">
-   <div class="small">Photo ${index+1}</div>
-  </div>
- `).join("");
+ const urls=getProductPhotos($("imageUrls").value);
+ $("photoCount").textContent=urls.length+" photo"+(urls.length===1?"":"s")+" added";
+ $("photoPreview").innerHTML=urls.map((url,i)=>`<div><img src="${escapeHTML(url)}" alt="Product photo ${i+1}" onerror="this.style.opacity='.25';this.title='Image could not load'"><div class="small">Photo ${i+1}</div></div>`).join("");
 }
-
 $("imageUrls").addEventListener("input",previewProductPhotos);
 
-/* NOTIFICATION SOUND */
+/* NOTIFICATIONS */
 function playNotificationSound(){
  try{
-  const AudioContextClass = window.AudioContext||window.webkitAudioContext;
-  if(!AudioContextClass) return;
-
-  if(!audioContext) audioContext = new AudioContextClass();
-  if(audioContext.state==="suspended") audioContext.resume();
-
-  const oscillator = audioContext.createOscillator();
-  const gain = audioContext.createGain();
-
-  oscillator.connect(gain);
-  gain.connect(audioContext.destination);
-
-  oscillator.type = "sine";
-  oscillator.frequency.setValueAtTime(880,audioContext.currentTime);
-  oscillator.frequency.setValueAtTime(660,audioContext.currentTime+0.16);
-
-  gain.gain.setValueAtTime(0.001,audioContext.currentTime);
-  gain.gain.linearRampToValueAtTime(0.18,audioContext.currentTime+0.03);
-  gain.gain.exponentialRampToValueAtTime(0.001,audioContext.currentTime+0.4);
-
-  oscillator.start();
-  oscillator.stop(audioContext.currentTime+0.42);
- }catch(error){
-  console.log("Notification sound unavailable:",error);
- }
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  if(!audioContext)audioContext=new AC();if(audioContext.state==="suspended")audioContext.resume();
+  const o=audioContext.createOscillator(),g=audioContext.createGain();
+  o.connect(g);g.connect(audioContext.destination);o.type="sine";
+  o.frequency.setValueAtTime(880,audioContext.currentTime);o.frequency.setValueAtTime(660,audioContext.currentTime+.16);
+  g.gain.setValueAtTime(.001,audioContext.currentTime);g.gain.linearRampToValueAtTime(.18,audioContext.currentTime+.03);g.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+.4);
+  o.start();o.stop(audioContext.currentTime+.42);
+ }catch(e){console.log(e)}
 }
-
-/* NOTIFICATION BELL */
-function toggleNotifications(){
- $("notificationPanel").classList.toggle("hidden");
-}
-
+function toggleNotifications(){$("notificationPanel").classList.toggle("hidden")}
 function updateBell(){
- const unread = newNotifications.filter(item=>!item.read).length;
- const badge = $("bellCount");
-
- if(unread>0){
-  badge.textContent = unread>99?"99+":unread;
-  badge.classList.remove("hidden");
- }else{
-  badge.classList.add("hidden");
- }
-
+ const n=newNotifications.filter(x=>!x.read).length,b=$("bellCount");
+ if(n){b.textContent=n>99?"99+":n;b.classList.remove("hidden")}else b.classList.add("hidden");
  renderNotifications();
 }
-
 function renderNotifications(){
- const list = $("notificationList");
-
- if(!newNotifications.length){
-  list.innerHTML='<div class="notificationEmpty">No new notifications.</div>';
-  return;
- }
-
- list.innerHTML = newNotifications.map(item=>`
-  <div class="notificationItem ${item.read?"":"unread"}">
-   <b>🛒 New customer order</b>
-   ${escapeHTML(item.customer)}
-   <br>${escapeHTML(item.product)}
-   <br>${escapeHTML(item.amount)}
-   <br><span class="small">${escapeHTML(item.time)}</span>
-  </div>
- `).join("");
+ const list=$("notificationList");
+ if(!newNotifications.length){list.innerHTML='<div class="notificationEmpty">No new notifications.</div>';return}
+ list.innerHTML=newNotifications.map(x=>`<div class="notificationItem ${x.read?"":"unread"}"><b>🛒 New customer order</b>${escapeHTML(x.customer)}<br>${escapeHTML(x.product)}<br>${escapeHTML(x.amount)}<br><span class="small">${escapeHTML(x.time)}</span></div>`).join("");
 }
-
-function markNotificationsRead(){
- newNotifications.forEach(item=>item.read=true);
- updateBell();
-}
-
+function markNotificationsRead(){newNotifications.forEach(x=>x.read=true);updateBell()}
 function showNewOrderToast(order){
- const toast = $("newOrderToast");
-
- toast.innerHTML = `
-  <b>🔔 NEW ORDER RECEIVED!</b>
-  <div>${escapeHTML(order.customer_name||"A customer")} placed an order.</div>
-  <div>${escapeHTML(order.product_name||"New product")}</div>
-  <button onclick="openNewOrder()">VIEW ORDERS</button>
- `;
-
- toast.classList.remove("hidden");
- clearTimeout(toastTimer);
-
- toastTimer = setTimeout(()=>{
-  toast.classList.add("hidden");
- },8000);
+ const t=$("newOrderToast");
+ t.innerHTML=`<b>🔔 NEW ORDER RECEIVED!</b><div>${escapeHTML(order.customer_name||"A customer")} placed an order.</div><div>${escapeHTML(order.product_name||"New product")}</div><button onclick="openNewOrder()">VIEW ORDERS</button>`;
+ t.classList.remove("hidden");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.add("hidden"),8000);
 }
-
 function openNewOrder(){
  $("newOrderToast").classList.add("hidden");
-
- const ordersButton = [...document.querySelectorAll(".tabs button")]
-  .find(button=>button.textContent.trim()==="Orders");
-
- if(ordersButton) showTab("orders",ordersButton);
-
- $("orderSearch").value="";
- $("paymentFilter").value="";
- renderOrders();
+ const b=[...document.querySelectorAll(".tabs button")].find(x=>x.textContent.trim()==="Orders");
+ if(b)showTab("orders",b);$("orderSearch").value="";$("paymentFilter").value="";renderOrders();
 }
-
 function detectNewOrders(orders){
- if(firstOrderLoad){
-  orders.forEach(order=>{
-   if(order.id) knownOrderIds.add(order.id);
-  });
-  firstOrderLoad=false;
-  return;
- }
-
- const newlyArrived = orders.filter(order=>
-  order.id&&!knownOrderIds.has(order.id)
- );
-
- orders.forEach(order=>{
-  if(order.id) knownOrderIds.add(order.id);
- });
-
- if(!newlyArrived.length) return;
-
- newlyArrived.reverse().forEach(order=>{
-  newNotifications.unshift({
-   id:order.id,
-   customer:order.customer_name||"Customer",
-   product:order.product_name||"Product",
-   amount:money(order.total_amount,order.currency),
-   time:dateText(order.created_at),
-   read:false
-  });
- });
-
- newNotifications=newNotifications.slice(0,50);
-
- updateBell();
- playNotificationSound();
- showNewOrderToast(newlyArrived[newlyArrived.length-1]);
-
+ if(firstOrderLoad){orders.forEach(o=>{if(o.id)knownOrderIds.add(o.id)});firstOrderLoad=false;return}
+ const fresh=orders.filter(o=>o.id&&!knownOrderIds.has(o.id));
+ orders.forEach(o=>{if(o.id)knownOrderIds.add(o.id)});
+ if(!fresh.length)return;
+ fresh.reverse().forEach(o=>newNotifications.unshift({id:o.id,customer:o.customer_name||"Customer",product:o.product_name||"Product",amount:money(o.total_amount,o.currency),time:dateText(o.created_at),read:false}));
+ newNotifications=newNotifications.slice(0,50);updateBell();playNotificationSound();showNewOrderToast(fresh[fresh.length-1]);
  $("monitorStatus").textContent="New order detected · Checking every 30 seconds";
-
- setTimeout(()=>{
-  if(adminPin){
-   $("monitorStatus").textContent="Order monitoring is active";
-  }
- },5000);
+ setTimeout(()=>{if(adminPin)$("monitorStatus").textContent="Order monitoring is active"},5000);
 }
-
 function startOrderMonitoring(){
- stopOrderMonitoring();
-
- $("monitorStatus").textContent="Order monitoring is active · Checking every 30 seconds";
-
+ stopOrderMonitoring();$("monitorStatus").textContent="Order monitoring is active · Checking every 30 seconds";
  pollingTimer=setInterval(async()=>{
-  if(!adminPin||pollingBusy) return;
-
-  pollingBusy=true;
-
-  try{
-   await loadOrders();
-   $("monitorStatus").textContent="Order monitoring is active · Last checked "+new Date().toLocaleTimeString();
-  }catch(error){
-   $("monitorStatus").textContent="Unable to check for new orders. Will try again.";
-   console.log("Order monitoring error:",error);
-  }finally{
-   pollingBusy=false;
-  }
+  if(!adminPin||pollingBusy)return;pollingBusy=true;
+  try{await loadOrders();$("monitorStatus").textContent="Order monitoring is active · Last checked "+new Date().toLocaleTimeString()}
+  catch(e){$("monitorStatus").textContent="Unable to check for new orders. Will try again."}
+  finally{pollingBusy=false}
  },30000);
 }
-
-function stopOrderMonitoring(){
- if(pollingTimer){
-  clearInterval(pollingTimer);
-  pollingTimer=null;
- }
- pollingBusy=false;
-}
+function stopOrderMonitoring(){if(pollingTimer){clearInterval(pollingTimer);pollingTimer=null}pollingBusy=false}
 
 /* LOGIN */
 async function login(){
- const pin=$("pinInput").value.trim();
- const message=$("loginMessage");
-
- if(!/^\d{4}$/.test(pin)){
-  message.textContent="Please enter your 4-digit admin PIN.";
-  message.className="notice error";
-  message.classList.remove("hidden");
-  return;
- }
-
- $("loginBtn").disabled=true;
- $("loginBtn").textContent="CHECKING...";
-
+ const pin=$("pinInput").value.trim(),m=$("loginMessage");
+ if(!/^\d{4}$/.test(pin)){m.textContent="Please enter your 4-digit admin PIN.";m.className="notice error";m.classList.remove("hidden");return}
+ $("loginBtn").disabled=true;$("loginBtn").textContent="CHECKING...";
  try{
-  const {data,error}=await db.rpc("admin_get_orders",{p_pin:pin});
-  if(error) throw error;
-
-  adminPin=pin;
-  ordersCache=Array.isArray(data)?data:[];
-
-  knownOrderIds=new Set();
-  newNotifications=[];
-  firstOrderLoad=true;
-  updateBell();
-
-  $("loginBox").classList.add("hidden");
-  $("dashboard").classList.remove("hidden");
-
-  await refreshAll();
-  startOrderMonitoring();
-
- }catch(error){
-  message.textContent=error.message||"Login failed. Check your PIN.";
-  message.className="notice error";
-  message.classList.remove("hidden");
- }finally{
-  $("loginBtn").disabled=false;
-  $("loginBtn").textContent="LOGIN";
- }
+  const {data,error}=await db.rpc("admin_get_orders",{p_pin:pin});if(error)throw error;
+  adminPin=pin;ordersCache=Array.isArray(data)?data:[];knownOrderIds=new Set();newNotifications=[];firstOrderLoad=true;updateBell();
+  $("loginBox").classList.add("hidden");$("dashboard").classList.remove("hidden");
+  await refreshAll();startOrderMonitoring();
+ }catch(e){m.textContent=e.message||"Login failed. Check your PIN.";m.className="notice error";m.classList.remove("hidden")}
+ finally{$("loginBtn").disabled=false;$("loginBtn").textContent="LOGIN"}
 }
-
 function logout(){
- stopOrderMonitoring();
- clearTimeout(toastTimer);
-
- adminPin="";
- ordersCache=[];
- productsCache=[];
- customersCache=[];
- knownOrderIds.clear();
- newNotifications=[];
-
- $("dashboard").classList.add("hidden");
- $("loginBox").classList.remove("hidden");
- $("pinInput").value="";
- $("loginMessage").classList.add("hidden");
- $("notificationPanel").classList.add("hidden");
- $("newOrderToast").classList.add("hidden");
-
- hideMessage();
- updateBell();
+ stopOrderMonitoring();clearTimeout(toastTimer);adminPin="";ordersCache=[];productsCache=[];customersCache=[];knownOrderIds.clear();newNotifications=[];
+ $("dashboard").classList.add("hidden");$("loginBox").classList.remove("hidden");$("pinInput").value="";$("loginMessage").classList.add("hidden");$("notificationPanel").classList.add("hidden");$("newOrderToast").classList.add("hidden");hideMessage();updateBell();
 }
-
 function showTab(tab,button){
- document.querySelectorAll(".tabContent").forEach(section=>{
-  section.classList.add("hidden");
- });
-
- $(tab).classList.remove("hidden");
-
- document.querySelectorAll(".tabs button").forEach(btn=>{
-  btn.classList.remove("active");
- });
-
- button.classList.add("active");
- hideMessage();
- $("notificationPanel").classList.add("hidden");
+ document.querySelectorAll(".tabContent").forEach(x=>x.classList.add("hidden"));$(tab).classList.remove("hidden");
+ document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("active"));button.classList.add("active");hideMessage();$("notificationPanel").classList.add("hidden");
 }
 
-/* DASHBOARD DATA */
+/* LOAD DASHBOARD */
 async function refreshAll(){
- if(!adminPin) return;
-
- hideMessage();
-
- const results=await Promise.allSettled([
-  loadOrders(),
-  loadProducts(),
-  loadCustomers()
- ]);
-
- const failed=results.filter(result=>result.status==="rejected");
-
+ if(!adminPin)return;hideMessage();
+ const results=await Promise.allSettled([loadOrders(),loadProducts(),loadCustomers()]);
  updateOverview();
-
- if(failed.length){
-  showMessage("Some dashboard information could not load. Please refresh and check your database connection.","error");
- }
+ if(results.some(x=>x.status==="rejected"))showMessage("Some dashboard information could not load. Refresh and check your database connection.","error");
 }
-
 async function loadOrders(){
- const {data,error}=await db.rpc("admin_get_orders",{p_pin:adminPin});
- if(error) throw error;
-
- ordersCache=Array.isArray(data)?data:[];
- detectNewOrders(ordersCache);
- renderOrders();
- updateOverview();
+ const {data,error}=await db.rpc("admin_get_orders",{p_pin:adminPin});if(error)throw error;
+ ordersCache=Array.isArray(data)?data:[];detectNewOrders(ordersCache);renderOrders();updateOverview();
 }
-
 async function loadProducts(){
- const {data,error}=await db.rpc("admin_get_products_v2",{p_pin:adminPin});
- if(error) throw error;
-
- productsCache=Array.isArray(data)?data:[];
- renderProducts();
- updateOverview();
+ const {data,error}=await db.rpc("admin_get_products_v2",{p_pin:adminPin});if(error)throw error;
+ productsCache=Array.isArray(data)?data:[];renderProducts();updateOverview();
 }
-
 async function loadCustomers(){
- const {data,error}=await db.rpc("admin_get_customers",{p_pin:adminPin});
- if(error) throw error;
-
- customersCache=Array.isArray(data)?data:[];
- renderCustomers();
+ const {data,error}=await db.rpc("admin_get_customers",{p_pin:adminPin});if(error)throw error;
+ customersCache=Array.isArray(data)?data:[];renderCustomers();
 }
-
 function updateOverview(){
  $("totalOrders").textContent=ordersCache.length;
-
- $("pendingPayments").textContent=ordersCache.filter(o=>
-  String(o.payment_status).toLowerCase()==="pending"
- ).length;
-
- $("approvedPayments").textContent=ordersCache.filter(o=>
-  String(o.payment_status).toLowerCase()==="approved"
- ).length;
-
+ $("pendingPayments").textContent=ordersCache.filter(o=>String(o.payment_status).toLowerCase()==="pending").length;
+ $("approvedPayments").textContent=ordersCache.filter(o=>String(o.payment_status).toLowerCase()==="approved").length;
  $("totalProducts").textContent=productsCache.length;
-
  const recent=ordersCache.slice(0,5);
-
- $("recentOrders").innerHTML=recent.length
-  ?recent.map(order=>`
-   <div style="padding:10px 0;border-bottom:1px solid #eee">
-    <b>${escapeHTML(order.customer_name||"Customer")}</b>
-    <br>${escapeHTML(order.product_name||"Product")}
-    <br>${money(order.total_amount,order.currency)}
-    <br>${statusBadge("Payment",order.payment_status)}
-   </div>
-  `).join("")
-  :"No orders found.";
+ $("recentOrders").innerHTML=recent.length?recent.map(o=>`<div style="padding:10px 0;border-bottom:1px solid #eee"><b>${escapeHTML(o.customer_name||"Customer")}</b><br>${escapeHTML(o.product_name||"Product")}<br>${money(o.total_amount,o.currency)}<br>${statusBadge("Payment",o.payment_status)}</div>`).join(""):"No orders found.";
 }
 
 /* ORDERS */
 function renderOrders(){
- const search=($("orderSearch")?.value||"").toLowerCase();
- const filter=$("paymentFilter")?.value||"";
-
- const filtered=ordersCache.filter(order=>{
-  const searchable=[
-   order.customer_name,
-   order.customer_email,
-   order.customer_phone,
-   order.product_name,
-   order.id
-  ].join(" ").toLowerCase();
-
-  return searchable.includes(search)&&
-   (!filter||String(order.payment_status).toLowerCase()===filter);
- });
-
- if(!filtered.length){
-  $("ordersList").innerHTML='<div class="panel">No matching orders found.</div>';
-  return;
- }
-
- $("ordersList").innerHTML=filtered.map(order=>{
-  const id=escapeHTML(order.id);
-  const payment=String(order.payment_status||"pending").toLowerCase();
-  const orderStatus=String(order.order_status||"pending").toLowerCase();
-
-  return `
-   <div class="order">
-    <h3>${escapeHTML(order.customer_name||"Customer")}</h3>
-    ${statusBadge("Payment",payment)}
-    ${statusBadge("Order",orderStatus)}
-    <hr>
-    <p><b>Order ID:</b> ${id}</p>
-    <p><b>Email:</b> ${escapeHTML(order.customer_email)}</p>
-    <p><b>Phone:</b> ${escapeHTML(order.customer_phone)}</p>
-    <p><b>Product:</b> ${escapeHTML(order.product_name)}</p>
-    <p><b>Quantity:</b> ${escapeHTML(order.quantity)}</p>
-    <p><b>Total:</b> <b>${money(order.total_amount,order.currency)}</b></p>
-    <p><b>Country:</b> ${escapeHTML(order.country)}</p>
-    <p><b>Payment method:</b> ${escapeHTML(order.payment_method)}</p>
-    <p><b>Payment reference:</b> ${escapeHTML(order.payment_reference)}</p>
-    <p><b>Delivery region:</b> ${escapeHTML(order.delivery_region)}</p>
-    <p><b>Delivery address:</b> ${escapeHTML(order.delivery_address)}</p>
-    <p><b>Customer note:</b> ${escapeHTML(order.customer_note)}</p>
-    <p><b>Order date:</b> ${escapeHTML(dateText(order.created_at))}</p>
-
-    <div class="actions">
-     ${payment==="pending"?`
-      <button onclick="updateOrder('${id}','approved',null)">Approve Payment</button>
-      <button class="danger" onclick="updateOrder('${id}','rejected',null)">Reject Payment</button>
-     `:""}
-
-     <select id="status-${id}" style="flex:1;min-width:145px;margin:3px">
-      <option value="pending" ${orderStatus==="pending"?"selected":""}>Pending</option>
-      <option value="processing" ${orderStatus==="processing"?"selected":""}>Processing</option>
-      <option value="shipped" ${orderStatus==="shipped"?"selected":""}>Shipped</option>
-      <option value="delivered" ${orderStatus==="delivered"?"selected":""}>Delivered</option>
-      <option value="cancelled" ${orderStatus==="cancelled"?"selected":""}>Cancelled</option>
-     </select>
-
-     <button class="blue" onclick="saveOrderStatus('${id}')">Update Order</button>
-    </div>
-   </div>
-  `;
+ const search=($("orderSearch")?.value||"").toLowerCase(),filter=$("paymentFilter")?.value||"";
+ const filtered=ordersCache.filter(o=>[o.customer_name,o.customer_email,o.customer_phone,o.product_name,o.id].join(" ").toLowerCase().includes(search)&&(!filter||String(o.payment_status).toLowerCase()===filter));
+ if(!filtered.length){$("ordersList").innerHTML='<div class="panel">No matching orders found.</div>';return}
+ $("ordersList").innerHTML=filtered.map(o=>{
+  const id=escapeHTML(o.id),p=String(o.payment_status||"pending").toLowerCase(),s=String(o.order_status||"pending").toLowerCase();
+  return `<div class="order"><h3>${escapeHTML(o.customer_name||"Customer")}</h3>${statusBadge("Payment",p)}${statusBadge("Order",s)}<hr>
+  <p><b>Order ID:</b> ${id}</p><p><b>Email:</b> ${escapeHTML(o.customer_email)}</p><p><b>Phone:</b> ${escapeHTML(o.customer_phone)}</p>
+  <p><b>Product:</b> ${escapeHTML(o.product_name)}</p><p><b>Quantity:</b> ${escapeHTML(o.quantity)}</p><p><b>Total:</b> <b>${money(o.total_amount,o.currency)}</b></p>
+  <p><b>Country:</b> ${escapeHTML(o.country)}</p><p><b>Payment method:</b> ${escapeHTML(o.payment_method)}</p><p><b>Payment reference:</b> ${escapeHTML(o.payment_reference)}</p>
+  <p><b>Delivery region:</b> ${escapeHTML(o.delivery_region)}</p><p><b>Delivery address:</b> ${escapeHTML(o.delivery_address)}</p><p><b>Customer note:</b> ${escapeHTML(o.customer_note)}</p><p><b>Order date:</b> ${escapeHTML(dateText(o.created_at))}</p>
+  <div class="actions">${p==="pending"?`<button onclick="updateOrder('${id}','approved',null)">Approve Payment</button><button class="danger" onclick="updateOrder('${id}','rejected',null)">Reject Payment</button>`:""}
+  <select id="status-${id}" style="flex:1;min-width:145px;margin:3px">
+  <option value="pending" ${s==="pending"?"selected":""}>Pending</option><option value="processing" ${s==="processing"?"selected":""}>Processing</option><option value="shipped" ${s==="shipped"?"selected":""}>Shipped</option><option value="delivered" ${s==="delivered"?"selected":""}>Delivered</option><option value="cancelled" ${s==="cancelled"?"selected":""}>Cancelled</option></select>
+  <button class="blue" onclick="saveOrderStatus('${id}')">Update Order</button></div></div>`;
  }).join("");
 }
-
 async function updateOrder(id,paymentStatus,orderStatus){
- const message=paymentStatus==="approved"
-  ?"Have you confirmed that the customer's money has arrived in your Telecel Cash account?"
-  :"Are you sure you want to reject this payment?";
-
- if(!confirm(message)) return;
-
+ const msg=paymentStatus==="approved"?"Have you confirmed that the customer's money has arrived in your Telecel Cash account?":"Are you sure you want to reject this payment?";
+ if(!confirm(msg))return;
  try{
-  const {error}=await db.rpc("admin_update_order",{
-   p_pin:adminPin,
-   p_order_id:id,
-   p_payment_status:paymentStatus,
-   p_order_status:orderStatus
-  });
-
-  if(error) throw error;
-
-  showMessage(
-   paymentStatus==="approved"?"Payment approved successfully.":"Payment rejected.",
-   "success"
-  );
-
-  await loadOrders();
- }catch(error){
-  showMessage("Could not update payment: "+error.message,"error");
- }
+  const {error}=await db.rpc("admin_update_order",{p_pin:adminPin,p_order_id:id,p_payment_status:paymentStatus,p_order_status:orderStatus});if(error)throw error;
+  showMessage(paymentStatus==="approved"?"Payment approved successfully.":"Payment rejected.","success");await loadOrders();
+ }catch(e){showMessage("Could not update payment: "+e.message,"error")}
 }
-
 async function saveOrderStatus(id){
- const select=$("status-"+id);
- if(!select) return;
-
- const newStatus=select.value;
-
- if(!confirm("Update this order status to "+newStatus+"?")) return;
-
+ const s=$("status-"+id);if(!s)return;const value=s.value;if(!confirm("Update this order status to "+value+"?"))return;
  try{
-  const {error}=await db.rpc("admin_update_order",{
-   p_pin:adminPin,
-   p_order_id:id,
-   p_payment_status:null,
-   p_order_status:newStatus
-  });
-
-  if(error) throw error;
-
-  showMessage("Order status updated successfully.","success");
-  await loadOrders();
- }catch(error){
-  showMessage("Could not update order: "+error.message,"error");
- }
+  const {error}=await db.rpc("admin_update_order",{p_pin:adminPin,p_order_id:id,p_payment_status:null,p_order_status:value});if(error)throw error;
+  showMessage("Order status updated successfully.","success");await loadOrders();
+ }catch(e){showMessage("Could not update order: "+e.message,"error")}
 }
 
-/* PRODUCTS WITH MULTIPLE PHOTOS */
+/* PRODUCTS */
+function categoryFromDescription(description){
+ const match=String(description||"").match(/\[\[SHOP_CATEGORY:([^\]]+)\]\]/i);
+ return match?match[1].trim():"";
+}
+function cleanDescription(description){
+ return String(description||"").replace(/\[\[SHOP_CATEGORY:[^\]]+\]\]\s*/i,"").trim();
+}
 function renderProducts(){
- if(!productsCache.length){
-  $("productsList").innerHTML='<div class="panel">No products found.</div>';
-  return;
- }
-
- $("productsList").innerHTML=productsCache.map(product=>{
-  const photos=getProductPhotos(product.image_url);
-  const firstPhoto=photos[0];
-
-  const image=firstPhoto
-   ?`<img src="${escapeHTML(firstPhoto)}" alt="${escapeHTML(product.name)}" onerror="this.style.display='none'">`
-   :`<div style="height:100px;background:#f3f5f3;border-radius:8px;display:grid;place-items:center;color:#718078">No photo</div>`;
-
-  return `
-   <div class="product">
-    ${image}
-    <div class="photoCount">${photos.length} photo${photos.length===1?"":"s"}</div>
-    <h3>${escapeHTML(product.name)}</h3>
-    <p><b>Ghana:</b> ${money(product.gh_price??product.price,"GHS")}</p>
-    <p><b>Nigeria:</b> ${money(product.ng_price,"NGN")}</p>
-    <p class="small">${escapeHTML(product.description||"No description")}</p>
-    <button class="danger" onclick="deleteProduct('${escapeHTML(product.id)}')">Delete Product</button>
-   </div>
-  `;
+ if(!productsCache.length){$("productsList").innerHTML='<div class="panel">No products found.</div>';return}
+ $("productsList").innerHTML=productsCache.map(p=>{
+  const photos=getProductPhotos(p.image_url),first=photos[0],category=categoryFromDescription(p.description);
+  const image=first?`<img src="${escapeHTML(first)}" alt="${escapeHTML(p.name)}" onerror="this.style.display='none'">`:`<div style="height:100px;background:#f3f5f3;border-radius:8px;display:grid;place-items:center;color:#718078">No photo</div>`;
+  return `<div class="product">${image}<div class="photoCount">${photos.length} photo${photos.length===1?"":"s"}</div><h3>${escapeHTML(p.name)}</h3>
+  <p><b>Category:</b> ${escapeHTML(category||"Not assigned (older product)")}</p>
+  <p><b>Ghana:</b> ${money(p.gh_price??p.price,"GHS")}</p><p><b>Nigeria:</b> ${money(p.ng_price,"NGN")}</p>
+  <p class="small">${escapeHTML(cleanDescription(p.description)||"No description")}</p>
+  <button class="danger" onclick="deleteProduct('${escapeHTML(p.id)}')">Delete Product</button></div>`;
  }).join("");
 }
-
 async function addProduct(event){
  event.preventDefault();
-
- const name=$("productName").value.trim();
- const ghPrice=Number($("ghPrice").value);
- const ngPrice=Number($("ngPrice").value);
- const photos=getProductPhotos($("imageUrls").value);
- const description=$("productDescription").value.trim();
-
- if(!name||ghPrice<=0||ngPrice<=0){
-  showMessage("Enter a product name and valid prices for both countries.","error");
-  return;
- }
-
- if(photos.length===0){
-  showMessage("Please add at least one valid photo URL for this product.","error");
-  return;
- }
-
- $("addProductBtn").disabled=true;
- $("addProductBtn").textContent="ADDING...";
-
+ const name=$("productName").value.trim(),category=$("productCategory").value;
+ const gh=Number($("ghPrice").value),ng=Number($("ngPrice").value);
+ const photos=getProductPhotos($("imageUrls").value),description=$("productDescription").value.trim();
+ if(!name||!category||gh<=0||ng<=0){showMessage("Enter the product name, category and valid prices for both countries.","error");return}
+ if(!photos.length){showMessage("Please add at least one valid photo URL.","error");return}
+ $("addProductBtn").disabled=true;$("addProductBtn").textContent="ADDING...";
  try{
-  /* Store all image URLs in the existing image_url column.
-     The separator is | so the customer page can split them.
-  */
-  const combinedImageUrls=photos.join("|");
-
-  const {data,error}=await db.rpc("admin_add_product_v2",{
-   p_pin:adminPin,
-   p_name:name,
-   p_gh_price:ghPrice,
-   p_ng_price:ngPrice,
-   p_image_url:combinedImageUrls,
-   p_description:description||null
+  /* Category is stored in the existing description field.
+     No new database column or table is required. */
+  const savedDescription=`[[SHOP_CATEGORY:${category}]]${description?" "+description:""}`;
+  const {error}=await db.rpc("admin_add_product_v2",{
+   p_pin:adminPin,p_name:name,p_gh_price:gh,p_ng_price:ng,
+   p_image_url:photos.join("|"),p_description:savedDescription
   });
-
-  if(error) throw error;
-
-  $("productForm").reset();
-  previewProductPhotos();
-
-  showMessage("Product added successfully with "+photos.length+" photo(s).","success");
+  if(error)throw error;
+  $("productForm").reset();previewProductPhotos();
+  showMessage("Product added successfully under "+category+" with "+photos.length+" photo(s).","success");
   await loadProducts();
-
- }catch(error){
-  showMessage("Could not add product: "+error.message,"error");
- }finally{
-  $("addProductBtn").disabled=false;
-  $("addProductBtn").textContent="ADD PRODUCT";
- }
+ }catch(e){showMessage("Could not add product: "+e.message,"error")}
+ finally{$("addProductBtn").disabled=false;$("addProductBtn").textContent="ADD PRODUCT"}
 }
-
 async function deleteProduct(id){
- const product=productsCache.find(p=>String(p.id)===String(id));
-
- if(!confirm("Delete "+(product?.name||"this product")+"?")) return;
-
+ const p=productsCache.find(x=>String(x.id)===String(id));
+ if(!confirm("Delete "+(p?.name||"this product")+"?"))return;
  try{
-  const {data,error}=await db.rpc("admin_delete_product",{
-   p_pin:adminPin,
-   p_product_id:id
-  });
-
-  if(error) throw error;
-
-  if(!data){
-   showMessage("The product was not found or could not be deleted.","error");
-   return;
-  }
-
-  showMessage("Product deleted successfully.","success");
-  await loadProducts();
-
- }catch(error){
-  showMessage("Could not delete product: "+error.message,"error");
- }
+  const {data,error}=await db.rpc("admin_delete_product",{p_pin:adminPin,p_product_id:id});if(error)throw error;
+  if(!data){showMessage("The product was not found or could not be deleted.","error");return}
+  showMessage("Product deleted successfully.","success");await loadProducts();
+ }catch(e){showMessage("Could not delete product: "+e.message,"error")}
 }
 
 /* CUSTOMERS */
 function renderCustomers(){
  const search=($("customerSearch")?.value||"").toLowerCase();
-
- const filtered=customersCache.filter(customer=>{
-  return [
-   customer.full_name,
-   customer.email,
-   customer.role
-  ].join(" ").toLowerCase().includes(search);
- });
-
- if(!filtered.length){
-  $("customersList").innerHTML='<div class="panel">No matching customers found.</div>';
-  return;
- }
-
- $("customersList").innerHTML=filtered.map(customer=>`
-  <div class="customer">
-   <b>${escapeHTML(customer.full_name||"Customer")}</b>
-   <p class="small">${escapeHTML(customer.email)}</p>
-   <span class="status">${escapeHTML(customer.role||"customer")}</span>
-  </div>
- `).join("");
+ const filtered=customersCache.filter(c=>[c.full_name,c.email,c.role].join(" ").toLowerCase().includes(search));
+ if(!filtered.length){$("customersList").innerHTML='<div class="panel">No matching customers found.</div>';return}
+ $("customersList").innerHTML=filtered.map(c=>`<div class="customer"><b>${escapeHTML(c.full_name||"Customer")}</b><p class="small">${escapeHTML(c.email)}</p><span class="status">${escapeHTML(c.role||"customer")}</span></div>`).join("");
 }
-
-/* KEYBOARD LOGIN */
-$("pinInput").addEventListener("keydown",event=>{
- if(event.key==="Enter") login();
-});
-
-/* CLOSE NOTIFICATION PANEL WHEN CLICKING OUTSIDE */
-document.addEventListener("click",event=>{
- const panel=$("notificationPanel");
- const area=document.querySelector(".notificationArea");
-
- if(panel&&area&&!area.contains(event.target)){
-  panel.classList.add("hidden");
- }
-});
+$("pinInput").addEventListener("keydown",e=>{if(e.key==="Enter")login()});
+document.addEventListener("click",e=>{const p=$("notificationPanel"),a=document.querySelector(".notificationArea");if(p&&a&&!a.contains(e.target))p.classList.add("hidden")});
 </script>
 </body>
 </html>
