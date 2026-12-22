@@ -50,16 +50,39 @@ header{background:var(--green);color:white;padding:16px 5%;display:flex;align-it
 .categories{display:flex;gap:8px;overflow-x:auto;padding:5px 0 12px;margin-bottom:12px;min-height:48px}
 .category{white-space:nowrap;flex-shrink:0;border:1px solid #d2d9d3;background:white;color:var(--green);padding:10px 15px;border-radius:30px}
 .category.active{background:var(--green);color:white}
+
+.category-showcase{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
+ gap:12px;
+ margin:18px 0 25px;
+}
+.category-showcase button{
+ background:white;
+ border:1px solid #dce4dd;
+ border-radius:12px;
+ padding:20px 10px;
+ color:#102d20;
+ font-weight:bold;
+ line-height:1.7;
+ min-height:100px;
+ box-shadow:0 3px 12px #14291b0d;
+ transition:.2s;
+}
+.category-showcase button:hover{
+ background:#eaf1eb;
+ transform:translateY(-2px);
+}
+.category-showcase button .category-icon{
+ display:block;
+ font-size:27px;
+ margin-bottom:5px;
+}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:20px}
 .product{background:white;border-radius:13px;overflow:hidden;box-shadow:0 3px 15px #14291b12;display:flex;flex-direction:column}
 .product-image{height:205px;background:#e9eee9;position:relative;overflow:hidden}
 .product-image img{width:100%;height:100%;object-fit:cover;display:block}
 .photo-count{position:absolute;bottom:10px;right:10px;background:#102d20df;color:white;padding:7px 10px;border-radius:20px;font-size:12px}
-.product-badge{
- display:inline-block;background:#e8f2e9;color:#205b32;
- padding:6px 9px;border-radius:20px;font-size:11px;
- font-weight:bold;margin-bottom:9px;width:max-content
-}
 .product-info{padding:16px;display:flex;flex-direction:column;flex:1}
 .product-info h3{margin:0 0 9px;font-size:17px}
 .product-info p{color:var(--muted);font-size:13px;line-height:1.5;flex:1}
@@ -117,6 +140,8 @@ footer a{color:var(--gold);text-decoration:none}
  .product-actions button{width:100%}
  .controls input,.controls select{width:100%;min-width:0}
  .modal-box{padding:16px}
+ .category-showcase{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .category-showcase button{padding:15px 7px;font-size:13px}
 }
 </style>
 </head>
@@ -141,11 +166,12 @@ footer a{color:var(--gold);text-decoration:none}
 <section class="hero">
  <div class="delivery-tag">🚚 1–3 DAYS DELIVERY</div>
  <h1>Everything You Need for the Perfect Snooker Game.</h1>
- <p>Shop snooker tables, Ghana-made complete sets, different table colours and styles, cues, balls, cases, lighting and accessories. Browse our products and place your order online.</p>
+ <p>Discover snooker tables in different colours, sizes and styles, complete table sets, cues, balls, cases, lighting and accessories. Browse our products and place your order online.</p>
  <button class="btn btn-gold" onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">SHOP PRODUCTS</button>
 </section>
 
 <main class="container" id="shop">
+
  <div class="section-heading">
   <h2>Explore Our Products</h2>
   <span id="productTotal">Loading products...</span>
@@ -157,28 +183,64 @@ footer a{color:var(--gold);text-decoration:none}
  </div>
 
  <div class="section-heading">
-  <h2>Ghana-Made Complete Sets</h2>
+  <h2>Shop by Category</h2>
  </div>
  <p class="section-intro">
-  Explore complete snooker table set options made in Ghana. Look for different cloth colours and table finishes, including green, blue, red, black and traditional wooden styles.
+  Find the snooker equipment you need. Choose a category below to explore available products.
  </p>
+
+ <div class="category-showcase">
+  <button onclick="selectCategory('Imported Snooker Tables')">
+   <span class="category-icon">🌍</span>Imported Snooker Tables
+  </button>
+  <button onclick="selectCategory('Complete Table Sets')">
+   <span class="category-icon">🎱</span>Complete Table Sets
+  </button>
+  <button onclick="selectCategory('Snooker Tables')">
+   <span class="category-icon">🏆</span>Snooker Tables
+  </button>
+  <button onclick="selectCategory('Cues')">
+   <span class="category-icon">🎯</span>Snooker Cues
+  </button>
+  <button onclick="selectCategory('Ball Sets')">
+   <span class="category-icon">⚪</span>Ball Sets
+  </button>
+  <button onclick="selectCategory('Cue Cases')">
+   <span class="category-icon">🧳</span>Cue Cases
+  </button>
+  <button onclick="selectCategory('Lighting')">
+   <span class="category-icon">💡</span>Lighting
+  </button>
+  <button onclick="selectCategory('Accessories')">
+   <span class="category-icon">🛠️</span>Accessories
+  </button>
+ </div>
+
+ <div class="section-heading">
+  <h2 id="listingHeading">All Products</h2>
+ </div>
 
  <div class="controls">
   <input id="search" type="search" placeholder="Search by product, colour, size or style..." oninput="renderProducts()">
+
   <select id="styleFilter" onchange="renderProducts()">
    <option value="all">All colours and styles</option>
-   <option value="ghana">Ghana-made</option>
    <option value="green">Green cloth</option>
    <option value="blue">Blue cloth</option>
    <option value="red">Red cloth</option>
    <option value="black">Black finish</option>
-   <option value="wood">Wooden finish</option>
+   <option value="brown">Brown finish</option>
+   <option value="purple">Purple cloth</option>
+   <option value="burgundy">Burgundy cloth</option>
+   <option value="grey">Grey finish</option>
    <option value="gold">Gold / Luxury</option>
+   <option value="wood">Wooden finish</option>
    <option value="compact">Compact / Home</option>
    <option value="7ft">7ft tables</option>
    <option value="8ft">8ft tables</option>
    <option value="9ft">9ft tables</option>
   </select>
+
   <select id="sort" onchange="renderProducts()">
    <option value="default">Sort products</option>
    <option value="low">Price: Low to High</option>
@@ -188,6 +250,7 @@ footer a{color:var(--gold);text-decoration:none}
  </div>
 
  <div class="categories" id="categories"></div>
+
  <div class="grid" id="products">
   <div class="empty">Loading our products...</div>
  </div>
@@ -197,12 +260,12 @@ footer a{color:var(--gold);text-decoration:none}
  <div class="brand">SNOOKER <span>SHOP</span></div>
  <p>Your online destination for snooker tables and equipment.</p>
  <p><strong>Estimated delivery: 1–3 days</strong></p>
- <p>Customer support: <a href="https://wa.me/15814047620" target="_blank">WhatsApp us</a></p>
+ <p>Customer support: <a href="https://wa.me/15814047620" target="_blank" rel="noopener">WhatsApp us</a></p>
  <p>Email: <a href="mailto:ziddrisu341@gmail.com">ziddrisu341@gmail.com</a></p>
  <p>© <span id="year"></span> SNOOKER SHOP. All rights reserved.</p>
 </footer>
 
-<a class="whatsapp" href="https://wa.me/15814047620" target="_blank" aria-label="WhatsApp support">✆</a>
+<a class="whatsapp" href="https://wa.me/15814047620" target="_blank" rel="noopener" aria-label="WhatsApp support">✆</a>
 
 <!-- PRODUCT GALLERY -->
 <div class="modal" id="galleryModal" onclick="outsideClose(event,'galleryModal')">
@@ -324,7 +387,7 @@ let galleryIndex = 0;
 
 const categories = [
  "All",
- "Ghana-Made Complete Sets",
+ "Imported Snooker Tables",
  "Complete Table Sets",
  "Snooker Tables",
  "Cues",
@@ -345,6 +408,12 @@ function renderCategories(){
  `).join("");
 }
 
+/* CATEGORY HEADING */
+function updateListingHeading(){
+ document.getElementById("listingHeading").textContent =
+  selectedCategory === "All" ? "All Products" : selectedCategory;
+}
+
 /* PRICE FORMATTING */
 function money(amount){
  const value = Number(amount || 0);
@@ -360,6 +429,7 @@ function productPrice(product){
 /* MULTIPLE PRODUCT PHOTOS */
 function getPhotos(product){
  if(!product.image_url) return [];
+
  return String(product.image_url)
   .split("|")
   .map(url=>url.trim())
@@ -388,32 +458,42 @@ function productText(product){
  ].join(" ").toLowerCase();
 }
 
-function isGhanaMade(product){
- return /\bghana[\s-]*made\b|\bmade in ghana\b|\blocally made\b/.test(productText(product));
-}
-
 /* CATEGORY DETECTION */
 function categoryFor(product){
  const text = productText(product);
 
- if(isGhanaMade(product) &&
-    /complete table set|complete set|table bundle|snooker bundle|\bbundle\b/.test(text)){
-  return "Ghana-Made Complete Sets";
+ if(/\bimported\b|\bforeign made\b|\bmade abroad\b/.test(text) &&
+    /\b(table|snooker table|pool table)\b/.test(text)){
+  return "Imported Snooker Tables";
  }
 
- if(/complete table set|complete set|table bundle|snooker bundle/.test(text)) return "Complete Table Sets";
- if(/\b(bundle|starter pack|family pack|premium pack)\b/.test(text)) return "Complete Table Sets";
+ if(/complete table set|complete set|table bundle|snooker bundle/.test(text)){
+  return "Complete Table Sets";
+ }
 
- if(/\b(cue case|cue bag|cue holder|cue cover|cue box)\b/.test(text)) return "Cue Cases";
- if(/\bcase\b/.test(text)) return "Cue Cases";
+ if(/\b(bundle|starter pack|family pack|premium pack)\b/.test(text)){
+  return "Complete Table Sets";
+ }
 
- if(/\b(ball|balls|ball set|snooker balls)\b/.test(text)) return "Ball Sets";
+ if(/\b(cue case|cue bag|cue holder|cue cover|cue box|case)\b/.test(text)){
+  return "Cue Cases";
+ }
 
- if(/\b(light|lighting|lamp|led|table light|scoreboard light)\b/.test(text)) return "Lighting";
+ if(/\b(ball|balls|ball set|snooker balls)\b/.test(text)){
+  return "Ball Sets";
+ }
 
- if(/\b(table|snooker table|pool table)\b/.test(text)) return "Snooker Tables";
+ if(/\b(light|lighting|lamp|led|table light|scoreboard light)\b/.test(text)){
+  return "Lighting";
+ }
 
- if(/\b(cue|cues|cue stick|cue sticks|club)\b/.test(text)) return "Cues";
+ if(/\b(table|snooker table|pool table)\b/.test(text)){
+  return "Snooker Tables";
+ }
+
+ if(/\b(cue|cues|cue stick|cue sticks|club)\b/.test(text)){
+  return "Cues";
+ }
 
  return "Accessories";
 }
@@ -425,11 +505,14 @@ function matchesStyle(product,style){
  const text = productText(product);
 
  const patterns = {
-  ghana: /\bghana[\s-]*made\b|\bmade in ghana\b|\blocally made\b/,
   green: /\bgreen\b/,
   blue: /\bblue\b/,
   red: /\bred\b/,
   black: /\bblack\b/,
+  brown: /\bbrown\b/,
+  purple: /\bpurple\b/,
+  burgundy: /\bburgundy\b/,
+  grey: /\bgrey\b|\bgray\b/,
   wood: /\bwooden\b|\bwood\b|\bwalnut\b/,
   gold: /\bgold\b|\bluxury\b|\bpremium\b/,
   compact: /\bcompact\b|\bhome\b|\bsmall\b/,
@@ -468,6 +551,11 @@ function selectCategory(category){
  selectedCategory = category;
  renderCategories();
  renderProducts();
+
+ document.getElementById("listingHeading").scrollIntoView({
+  behavior:"smooth",
+  block:"start"
+ });
 }
 
 /* DISPLAY PRODUCTS */
@@ -493,11 +581,12 @@ function renderProducts(){
  if(sort === "name") list.sort((a,b)=>(a.name||"").localeCompare(b.name||""));
 
  document.getElementById("productTotal").textContent = list.length + " products";
+ updateListingHeading();
 
  const area = document.getElementById("products");
 
  if(!list.length){
-  area.innerHTML = '<div class="empty">No products found. Try another colour, style or category. Ghana-made complete sets will appear here when they are added through the admin dashboard.</div>';
+  area.innerHTML = '<div class="empty">No products found. Try another colour, style or category. Please check back for new products.</div>';
   return;
  }
 
@@ -510,9 +599,7 @@ function renderProducts(){
    ? `<img src="${escapeHTML(firstPhoto)}" alt="${escapeHTML(product.name)}" loading="lazy" onerror="this.style.display='none'">`
    : `<div style="height:100%;display:flex;align-items:center;justify-content:center;color:#718078">Photo coming soon</div>`;
 
-  const badge = isGhanaMade(product)
-   ? '<span class="product-badge">🇬🇭 GHANA-MADE</span>'
-   : '';
+  const safeId = JSON.stringify(String(product.id));
 
   return `
    <article class="product">
@@ -521,13 +608,12 @@ function renderProducts(){
      ${photoCount ? `<span class="photo-count">▧ ${photoCount} photo${photoCount===1?'':'s'}</span>` : ""}
     </div>
     <div class="product-info">
-     ${badge}
      <h3>${escapeHTML(product.name)}</h3>
      <p>${escapeHTML(product.description || "Quality snooker product. Contact us for more information.")}</p>
      <div class="price">${money(productPrice(product))}</div>
      <div class="product-actions">
-      ${photoCount ? `<button class="view-btn" onclick="openGallery('${escapeHTML(String(product.id))}')">VIEW PHOTOS</button>` : ""}
-      <button class="order-btn" onclick="addToCart('${escapeHTML(String(product.id))}')">ORDER NOW</button>
+      ${photoCount ? `<button class="view-btn" onclick='openGallery(${safeId})'>VIEW PHOTOS</button>` : ""}
+      <button class="order-btn" onclick='addToCart(${safeId})'>ORDER NOW</button>
      </div>
     </div>
    </article>
@@ -618,6 +704,8 @@ function renderCart(){
    const product = products.find(p=>String(p.id)===String(item.id));
    if(!product) return "";
 
+   const safeId = JSON.stringify(String(item.id));
+
    return `
     <div class="cart-row">
      <div>
@@ -625,9 +713,9 @@ function renderCart(){
       <small>${money(productPrice(product))} each</small>
      </div>
      <div class="quantity">
-      <button onclick="changeQuantity('${escapeHTML(String(item.id))}',-1)">−</button>
+      <button onclick='changeQuantity(${safeId},-1)'>−</button>
       <strong>${item.quantity}</strong>
-      <button onclick="changeQuantity('${escapeHTML(String(item.id))}',1)">+</button>
+      <button onclick='changeQuantity(${safeId},1)'>+</button>
      </div>
     </div>
    `;
@@ -703,7 +791,7 @@ function updatePaymentInstructions(){
   box.innerHTML = `
    <strong>Payment instructions</strong><br>
    Please contact our support team on
-   <a href="https://wa.me/${WHATSAPP}" target="_blank">WhatsApp</a>
+   <a href="https://wa.me/${WHATSAPP}" target="_blank" rel="noopener">WhatsApp</a>
    for payment instructions for your country before making payment.
    Do not send money to an unconfirmed account.
   `;
