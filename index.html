@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -10,120 +11,96 @@
 <style>
 :root{
  --green:#102d20;
- --dark:#091b13;
- --gold:#d6ad55;
- --cream:#f6f5ef;
+ --green2:#194b35;
+ --gold:#d7ad55;
+ --cream:#f6f5f0;
  --white:#fff;
- --muted:#68746d;
+ --dark:#17231d;
+ --muted:#718078;
+ --red:#b83232;
 }
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:var(--cream);color:#17251d}
-header{background:var(--green);color:white;padding:17px 5%;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
-.logo{font-size:21px;font-weight:900;letter-spacing:1px}
-.logo span{color:var(--gold)}
-nav{display:flex;gap:17px;align-items:center;flex-wrap:wrap}
-nav a{color:white;text-decoration:none;font-size:14px}
-button{cursor:pointer;border:0;border-radius:8px;padding:12px 16px;font-weight:bold}
-button:disabled{opacity:.6;cursor:not-allowed}
-.primary{background:var(--gold);color:#17251d}
-.secondary{background:var(--green);color:white}
-.hero{padding:65px 6%;background:linear-gradient(110deg,rgba(5,24,15,.95),rgba(16,45,32,.72)),url('https://mander.blob.core.windows.net/stock/22390-1-medium.jpg?v=63844890116843') center/cover;color:white}
-.hero h1{font-size:clamp(32px,6vw,55px);max-width:680px;margin:0 0 14px}
-.hero p{max-width:570px;line-height:1.7;color:#e8eee9}
-.hero .primary{margin-top:12px}
-.notice{margin:20px auto;padding:13px 16px;background:#fff6df;border:1px solid #ead59c;border-radius:10px;max-width:1100px;line-height:1.5}
-section{padding:35px 5%}
-.section-title{font-size:27px;color:var(--green);margin:0 0 8px}
-.sub{color:var(--muted);margin:0 0 23px;line-height:1.5}
-.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
-select,input,textarea{width:100%;padding:13px;border:1px solid #ccd3cd;border-radius:8px;font:inherit;background:white}
-.toolbar select{width:auto;min-width:150px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:19px}
-.product{background:white;border-radius:13px;overflow:hidden;box-shadow:0 3px 15px #102d2010;display:flex;flex-direction:column}
-.product-image{height:190px;position:relative;background:#dfe7df}
-.product-image img{width:100%;height:100%;object-fit:cover}
-.delivery-badge{position:absolute;top:12px;left:10px;background:#176b3b;color:white;border-radius:20px;padding:8px 11px;font-size:11px;font-weight:900}
-.product-body{padding:16px;display:flex;flex-direction:column;flex:1}
-.product h3{margin:0 0 8px;color:var(--green);font-size:18px}
-.product p{color:var(--muted);font-size:13px;line-height:1.5;flex:1}
-.price{font-size:21px;font-weight:900;color:#946d19;margin:8px 0 13px}
-.product button{width:100%}
-.cartbox{background:white;border-radius:12px;padding:18px;box-shadow:0 3px 15px #102d2010}
-.cart-row{display:flex;justify-content:space-between;gap:12px;padding:16px 0;border-bottom:1px solid #e5e9e5;align-items:center}
-.cart-product{display:flex;align-items:center;gap:13px;flex:1;min-width:0}
-.cart-product img{width:85px;height:75px;object-fit:cover;border-radius:9px;background:#e8eee9;flex-shrink:0}
-.cart-product-info{min-width:0}
-.cart-product-info strong{display:block;color:var(--green);font-size:15px;line-height:1.4}
-.cart-product-info small{display:block;color:var(--muted);margin-top:5px}
-.qty{display:flex;gap:7px;align-items:center;flex-shrink:0}
-.qty button{padding:7px 11px;background:#e8eee9;font-size:17px}
-.total{font-size:21px;font-weight:900;margin:17px 0;color:var(--green)}
-.checkout-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
-.panel{background:white;padding:20px;border-radius:12px;box-shadow:0 3px 15px #102d2010}
-.panel h3{color:var(--green);margin-top:0}
-.field{margin:12px 0}
-.field label{display:block;font-size:13px;font-weight:bold;margin-bottom:6px}
-.payment-info{background:#edf4ee;padding:14px;border-radius:9px;line-height:1.6;margin:12px 0}
-.warning{background:#fff3df;padding:14px;border-radius:9px;line-height:1.6;margin:12px 0}
-footer{background:var(--dark);color:white;padding:30px 5%;text-align:center;line-height:1.7}
-footer a{color:var(--gold)}
-#message,#shopMessage{margin:12px 0;font-weight:bold;line-height:1.5}
-
-/* WHATSAPP BUTTON */
-.whatsapp-float{
- position:fixed;
- right:20px;
- bottom:20px;
- z-index:99999;
- background:#25D366;
- color:white;
- text-decoration:none;
- border-radius:50px;
- padding:12px 19px;
- display:flex;
- align-items:center;
- justify-content:center;
- gap:10px;
- font-weight:900;
- font-size:15px;
- box-shadow:0 4px 15px #0004;
-}
-.whatsapp-float img{
- width:29px;
- height:29px;
- display:block;
- object-fit:contain;
-}
-.whatsapp-contact{
- display:inline-flex;
- align-items:center;
- gap:9px;
- background:#25D366;
- color:white;
- text-decoration:none;
- padding:13px 19px;
- border-radius:8px;
- font-weight:bold;
- margin-top:10px;
-}
-.whatsapp-contact img{
- width:26px;
- height:26px;
- object-fit:contain;
- display:block;
-}
-@media(max-width:700px){
- .checkout-grid{grid-template-columns:1fr}
- .hero{padding:48px 6%}
- nav{width:100%}
-}
-@media(max-width:480px){
- .cart-row{gap:7px}
- .cart-product img{width:75px;height:70px}
- .cart-product-info strong{font-size:14px}
- .qty{gap:5px}
- .qty button{padding:7px 9px}
- .whatsapp-float{right:13px;bottom:13px;padding:11px 15px;font-size:14px}
+body{margin:0;font-family:Arial,sans-serif;background:var(--cream);color:var(--dark)}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+header{background:var(--green);color:white;padding:16px 5%;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.brand{font-size:24px;font-weight:900;letter-spacing:1px}
+.brand span{color:var(--gold)}
+.header-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.btn{border:0;border-radius:8px;padding:12px 17px;font-weight:bold}
+.btn-gold{background:var(--gold);color:#17231d}
+.btn-light{background:white;color:var(--green)}
+.btn-green{background:var(--green);color:white}
+.btn-outline{background:transparent;color:white;border:1px solid #ffffff70}
+.hero{background:linear-gradient(120deg,#0b2118ee,#194b35dd),url("https://images.unsplash.com/photo-1609710228159-0fa9bd7c9b5f?auto=format&fit=crop&w=1600&q=85") center/cover;color:white;padding:75px 7%;min-height:310px}
+.hero h1{font-size:clamp(32px,5vw,55px);max-width:700px;margin:0 0 15px}
+.hero p{max-width:600px;line-height:1.7;color:#e8eee9}
+.hero .btn{margin-top:12px}
+.notice{background:#fff6df;color:#6b4b12;text-align:center;padding:11px;font-size:13px}
+.container{max-width:1250px;margin:auto;padding:28px 18px}
+.section-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.section-heading h2{margin:0;color:var(--green)}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+.controls input,.controls select{padding:12px;border:1px solid #d8ded9;border-radius:8px;background:white;min-width:180px}
+.categories{display:flex;gap:8px;overflow-x:auto;padding-bottom:12px;margin-bottom:20px}
+.category{white-space:nowrap;border:1px solid #d2d9d3;background:white;color:var(--green);padding:10px 15px;border-radius:30px}
+.category.active{background:var(--green);color:white}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:20px}
+.product{background:white;border-radius:13px;overflow:hidden;box-shadow:0 3px 15px #14291b12;display:flex;flex-direction:column}
+.product-image{height:205px;background:#e9eee9;position:relative;overflow:hidden}
+.product-image img{width:100%;height:100%;object-fit:cover;display:block}
+.photo-count{position:absolute;bottom:10px;right:10px;background:#102d20df;color:white;padding:7px 10px;border-radius:20px;font-size:12px}
+.product-info{padding:16px;display:flex;flex-direction:column;flex:1}
+.product-info h3{margin:0 0 9px;font-size:17px}
+.product-info p{color:var(--muted);font-size:13px;line-height:1.5;flex:1}
+.price{font-size:20px;font-weight:900;color:var(--green);margin:8px 0 13px}
+.product-actions{display:flex;gap:8px;flex-wrap:wrap}
+.product-actions button{flex:1;padding:11px 8px;border-radius:7px;border:0;font-weight:bold}
+.view-btn{background:#edf2ee;color:var(--green)}
+.order-btn{background:var(--gold);color:#17231d}
+.empty{text-align:center;padding:45px 15px;color:var(--muted);grid-column:1/-1}
+footer{background:var(--green);color:white;padding:35px 6%;text-align:center;line-height:1.8}
+footer a{color:var(--gold);text-decoration:none}
+.modal{display:none;position:fixed;inset:0;background:#000b;z-index:1000;align-items:center;justify-content:center;padding:15px;overflow-y:auto}
+.modal.show{display:flex}
+.modal-box{background:white;border-radius:13px;width:min(650px,100%);max-height:94vh;overflow:auto;padding:22px;position:relative}
+.modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.modal-head h2{margin:0;color:var(--green)}
+.close{border:0;background:#eee;border-radius:50%;width:36px;height:36px;font-size:22px}
+.gallery-image{width:100%;height:min(55vh,420px);object-fit:contain;background:#f0f2ef;border-radius:10px;margin-top:15px}
+.gallery-controls{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px}
+.gallery-controls button{padding:11px 18px;border:0;border-radius:7px;background:var(--green);color:white}
+.gallery-thumbs{display:flex;gap:8px;overflow-x:auto;margin-top:12px}
+.gallery-thumbs img{width:65px;height:55px;object-fit:cover;border-radius:6px;cursor:pointer;border:2px solid transparent}
+.gallery-thumbs img.selected{border-color:var(--gold)}
+.form-group{margin:14px 0}
+.form-group label{display:block;font-size:13px;font-weight:bold;margin-bottom:6px}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:12px;border:1px solid #d4ddd6;border-radius:7px;background:white}
+.form-group textarea{min-height:75px;resize:vertical}
+.cart-row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #eee}
+.cart-row small{display:block;color:var(--muted);margin-top:5px}
+.quantity{display:flex;align-items:center;gap:8px}
+.quantity button{border:0;background:#e9eee9;border-radius:5px;padding:6px 10px}
+.total{font-size:21px;font-weight:900;color:var(--green);text-align:right;margin:18px 0}
+.payment-box{background:#f1f5f1;border-radius:9px;padding:14px;margin:15px 0;font-size:14px;line-height:1.7}
+.hidden{display:none!important}
+.status{padding:12px;border-radius:7px;background:#e8f4eb;color:#205b32;margin:12px 0;font-size:14px}
+.error{background:#fff0f0;color:#a52828}
+.whatsapp{position:fixed;right:17px;bottom:18px;width:56px;height:56px;border-radius:50%;background:#20bf62;color:white;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:27px;box-shadow:0 4px 15px #0003;z-index:50}
+@media(max-width:600px){
+ header{padding:14px}
+ .brand{font-size:20px}
+ .hero{padding:55px 22px}
+ .container{padding:23px 13px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+ .product-image{height:145px}
+ .product-info{padding:11px}
+ .product-info h3{font-size:14px}
+ .product-info p{font-size:12px}
+ .price{font-size:16px}
+ .product-actions{flex-direction:column}
+ .product-actions button{width:100%}
+ .controls input,.controls select{width:100%}
 }
 </style>
 </head>
@@ -131,452 +108,537 @@ footer a{color:var(--gold)}
 <body>
 
 <header>
- <div class="logo">SNOOKER <span>SHOP</span></div>
- <nav>
-  <a href="#home">Home</a>
-  <a href="#products">Products</a>
-  <a href="#checkout">Checkout</a>
-  <a href="#contact">Contact</a>
-  <button class="primary" onclick="document.getElementById('checkout').scrollIntoView({behavior:'smooth'})">
-   Cart (<span id="cartCount">0</span>)
-  </button>
- </nav>
+ <div class="brand">SNOOKER <span>SHOP</span></div>
+ <div class="header-actions">
+  <select id="country" class="btn btn-light" onchange="changeCountry()">
+   <option value="GH">Ghana 🇬🇭</option>
+   <option value="NG">Nigeria 🇳🇬</option>
+  </select>
+  <button class="btn btn-gold" onclick="openCart()">Cart (<span id="cartCount">0</span>)</button>
+ </div>
 </header>
 
-<div class="hero" id="home">
- <h1>Everything You Need for the Perfect Snooker Game</h1>
- <p>Shop snooker tables, complete table sets, cues and accessories. Serving customers in Ghana and Nigeria.</p>
- <button class="primary" onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">SHOP PRODUCTS</button>
-</div>
+<div class="notice">Quality snooker tables, equipment and accessories. Orders are reviewed before payment is confirmed.</div>
 
-<div class="notice">
- <strong>Welcome to SNOOKER SHOP.</strong>
- Our standard delivery timeframe is 2–3 business days (48–72 hours), subject to product availability, delivery location and confirmation. We will contact you if additional delivery time is required. Please wait for payment instructions before sending money.
-</div>
+<section class="hero">
+ <h1>Everything You Need for the Perfect Snooker Game.</h1>
+ <p>Shop snooker tables, complete sets, cues, balls, cases, lighting and accessories. Browse our products and place your order online.</p>
+ <button class="btn btn-gold" onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">SHOP PRODUCTS</button>
+</section>
 
-<section id="products">
- <h2 class="section-title">Our Snooker Products</h2>
- <p class="sub">Choose your equipment and tap ORDER NOW to begin your order.</p>
+<main class="container" id="shop">
+ <div class="section-heading">
+  <h2>Explore Our Products</h2>
+  <span id="productTotal">Loading products...</span>
+ </div>
 
- <div class="toolbar">
-  <select id="country" onchange="updatePrices()">
-   <option value="Ghana">🇬🇭 Ghana — GH₵</option>
-   <option value="Nigeria">🇳🇬 Nigeria — ₦</option>
-  </select>
-  <select id="category" onchange="renderProducts()">
-   <option value="All">All products</option>
-   <option value="Table Sets">Complete Table Sets</option>
-   <option value="Accessories">Accessories</option>
+ <div class="controls">
+  <input id="search" type="search" placeholder="Search products..." oninput="renderProducts()">
+  <select id="sort" onchange="renderProducts()">
+   <option value="default">Sort products</option>
+   <option value="low">Price: Low to High</option>
+   <option value="high">Price: High to Low</option>
+   <option value="name">Name: A to Z</option>
   </select>
  </div>
 
- <div id="shopMessage"></div>
- <div class="grid" id="productGrid"></div>
-</section>
-
-<section id="checkout">
- <h2 class="section-title">Your Shopping Cart & Checkout</h2>
- <p class="sub">Review your order and enter your delivery details.</p>
-
- <div class="checkout-grid">
-  <div class="cartbox">
-   <h3>Your Cart</h3>
-   <div id="cartItems">Your cart is empty.</div>
-   <div class="total" id="cartTotal">Total: GH₵0.00</div>
-   <button class="secondary" onclick="clearCart()">CLEAR CART</button>
-  </div>
-
-  <div class="panel">
-   <h3>Customer & Delivery Details</h3>
-
-   <form id="orderForm">
-    <div class="field">
-     <label>Full name *</label>
-     <input id="customerName" required placeholder="Your full name">
-    </div>
-
-    <div class="field">
-     <label>Email address</label>
-     <input id="customerEmail" type="email" placeholder="Your email address">
-    </div>
-
-    <div class="field">
-     <label>Phone number *</label>
-     <input id="customerPhone" required placeholder="Phone number with country code">
-    </div>
-
-    <div class="field">
-     <label>Country</label>
-     <select id="deliveryCountry" onchange="syncCountry()">
-      <option value="Ghana">Ghana</option>
-      <option value="Nigeria">Nigeria</option>
-     </select>
-    </div>
-
-    <div class="field">
-     <label>Region / State *</label>
-     <input id="deliveryRegion" required placeholder="Your region or state">
-    </div>
-
-    <div class="field">
-     <label>Full delivery address *</label>
-     <textarea id="deliveryAddress" required rows="3" placeholder="Enter your delivery address"></textarea>
-    </div>
-
-    <div class="field">
-     <label>Additional note (optional)</label>
-     <textarea id="customerNote" rows="2" placeholder="Any special delivery instructions"></textarea>
-    </div>
-
-    <h3>Payment Information</h3>
-    <div id="paymentInstructions" class="payment-info"></div>
-
-    <div class="field">
-     <label>Payment transaction reference (if already paid)</label>
-     <input id="paymentReference" placeholder="Enter reference, or leave blank until confirmed">
-    </div>
-
-    <div class="warning">
-     Your order will remain <strong>pending</strong> until we check the payment. Never submit a false payment reference.
-    </div>
-
-    <button class="primary" type="submit" id="placeOrder" style="width:100%">SUBMIT ORDER</button>
-    <div id="message"></div>
-   </form>
-  </div>
+ <div class="categories" id="categories"></div>
+ <div class="grid" id="products">
+  <div class="empty">Loading our products...</div>
  </div>
-</section>
-
-<section id="contact">
- <h2 class="section-title">Contact SNOOKER SHOP</h2>
- <p class="sub">For order questions, delivery and payment confirmation, contact us by WhatsApp or email.</p>
-
- <div class="panel">
-  <strong>WhatsApp customer support:</strong><br>
-
-  <a href="https://wa.me/15814047620?text=Hello%2C%20I%20need%20help%20with%20my%20SNOOKER%20SHOP%20order."
-     class="whatsapp-contact" target="_blank" rel="noopener">
-
-   <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg"
-        alt="WhatsApp logo">
-
-   CHAT WITH US ON WHATSAPP
-  </a>
-
-  <p><strong>WhatsApp:</strong> +1 (581) 404-7620</p>
-
-  <strong>Business email:</strong>
-  <a href="mailto:ziddrisu341@gmail.com">ziddrisu341@gmail.com</a>
-
-  <p>Payments are checked manually by the shop administrator. We do not automatically approve orders.</p>
- </div>
-</section>
+</main>
 
 <footer>
- <strong>SNOOKER SHOP</strong><br>
- Snooker tables, cues and accessories.<br>
- Ghana 🇬🇭 | Nigeria 🇳🇬<br>
- Customer WhatsApp: +1 (581) 404-7620<br>
- © 2026 SNOOKER SHOP. All rights reserved.
+ <div class="brand">SNOOKER <span>SHOP</span></div>
+ <p>Your online destination for snooker tables and equipment.</p>
+ <p>Customer support: <a href="https://wa.me/15814047620" target="_blank">WhatsApp us</a></p>
+ <p>Email: <a href="mailto:ziddrisu341@gmail.com">ziddrisu341@gmail.com</a></p>
+ <p>© <span id="year"></span> SNOOKER SHOP. All rights reserved.</p>
 </footer>
 
-<!-- FLOATING WHATSAPP BUTTON -->
-<a class="whatsapp-float"
- href="https://wa.me/15814047620?text=Hello%2C%20I%20need%20help%20with%20my%20SNOOKER%20SHOP%20order."
- target="_blank"
- rel="noopener"
- aria-label="Chat with SNOOKER SHOP on WhatsApp">
+<a class="whatsapp" href="https://wa.me/15814047620" target="_blank" aria-label="WhatsApp support">✆</a>
 
- <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg"
-      alt="WhatsApp logo">
+<!-- PRODUCT GALLERY -->
+<div class="modal" id="galleryModal" onclick="outsideClose(event,'galleryModal')">
+ <div class="modal-box">
+  <div class="modal-head">
+   <h2 id="galleryTitle">Product photos</h2>
+   <button class="close" onclick="closeModal('galleryModal')">×</button>
+  </div>
+  <img id="galleryMain" class="gallery-image" src="" alt="Product photo">
+  <div class="gallery-controls">
+   <button onclick="movePhoto(-1)">← Previous</button>
+   <span id="galleryPosition">1 / 1</span>
+   <button onclick="movePhoto(1)">Next →</button>
+  </div>
+  <div class="gallery-thumbs" id="galleryThumbs"></div>
+ </div>
+</div>
 
- WhatsApp Support
-</a>
+<!-- CART -->
+<div class="modal" id="cartModal" onclick="outsideClose(event,'cartModal')">
+ <div class="modal-box">
+  <div class="modal-head">
+   <h2>Your Shopping Cart</h2>
+   <button class="close" onclick="closeModal('cartModal')">×</button>
+  </div>
+  <div id="cartItems"></div>
+  <div class="total" id="cartTotal">Total: GH₵0.00</div>
+  <button class="btn btn-gold" style="width:100%" onclick="openCheckout()">PROCEED TO CHECKOUT</button>
+  <button class="btn btn-green" style="width:100%;margin-top:9px" onclick="closeModal('cartModal')">CONTINUE SHOPPING</button>
+ </div>
+</div>
+
+<!-- CHECKOUT -->
+<div class="modal" id="checkoutModal" onclick="outsideClose(event,'checkoutModal')">
+ <div class="modal-box">
+  <div class="modal-head">
+   <h2>Complete Your Order</h2>
+   <button class="close" onclick="closeModal('checkoutModal')">×</button>
+  </div>
+
+  <div id="checkoutSummary"></div>
+  <div class="total" id="checkoutTotal"></div>
+
+  <form id="checkoutForm">
+   <div class="form-group">
+    <label>Full Name *</label>
+    <input id="customerName" required placeholder="Enter your full name">
+   </div>
+   <div class="form-group">
+    <label>Phone Number *</label>
+    <input id="customerPhone" required type="tel" placeholder="Your phone number">
+   </div>
+   <div class="form-group">
+    <label>Email Address</label>
+    <input id="customerEmail" type="email" placeholder="Your email address">
+   </div>
+   <div class="form-group">
+    <label>Country *</label>
+    <select id="deliveryCountry" required onchange="updatePaymentInstructions()">
+     <option value="Ghana">Ghana</option>
+     <option value="Nigeria">Nigeria</option>
+    </select>
+   </div>
+   <div class="form-group">
+    <label>Region / State *</label>
+    <input id="deliveryRegion" required placeholder="Enter your region or state">
+   </div>
+   <div class="form-group">
+    <label>Delivery Address *</label>
+    <textarea id="deliveryAddress" required placeholder="Enter your complete delivery address"></textarea>
+   </div>
+   <div class="form-group">
+    <label>Payment Method *</label>
+    <select id="paymentMethod" required onchange="updatePaymentInstructions()">
+     <option value="Telecel Cash">Telecel Cash</option>
+     <option value="Contact for payment instructions">Contact for payment instructions</option>
+    </select>
+   </div>
+
+   <div class="payment-box" id="paymentInstructions"></div>
+
+   <div class="form-group">
+    <label>Payment Transaction Reference</label>
+    <input id="paymentReference" placeholder="Enter transaction reference after payment">
+   </div>
+   <div class="form-group">
+    <label>Additional Note (optional)</label>
+    <textarea id="customerNote" placeholder="Any additional delivery or order instructions"></textarea>
+   </div>
+
+   <div id="checkoutMessage"></div>
+   <button type="submit" class="btn btn-gold" style="width:100%" id="submitOrder">SUBMIT ORDER</button>
+  </form>
+ </div>
+</div>
 
 <script>
+/* SUPABASE CONNECTION */
 const SUPABASE_URL = "https://fimnexjtfljfkslcycsy.supabase.co";
 const SUPABASE_KEY = "sb_publishable_u1zEF_shvOXpJL-e7TyRCA_zfpe-3Sv";
 const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-let products=[];
-let cart=[];
+/* SHOP SETTINGS */
+const WHATSAPP = "15814047620";
+const PAYMENT_NUMBER = "0501101288";
+const PAYMENT_NAME = "Joycelyn Obeng";
 
-function escapeHTML(value){
- return String(value??"").replace(/[&<>"']/g,function(char){
-  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char];
- });
+let products = [];
+let cart = [];
+let selectedCategory = "All";
+let country = "GH";
+let galleryPhotos = [];
+let galleryIndex = 0;
+
+const categories = [
+ "All","Complete Table Sets","Snooker Tables","Cues",
+ "Ball Sets","Cue Cases","Lighting","Accessories"
+];
+
+document.getElementById("year").textContent = new Date().getFullYear();
+
+function money(amount){
+ const value = Number(amount || 0);
+ return country === "NG"
+  ? "₦" + value.toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2})
+  : "GH₵" + value.toLocaleString("en-GH",{minimumFractionDigits:2,maximumFractionDigits:2});
 }
 
-function inferCategory(name){
- const n=String(name||"").toLowerCase();
- if(n.includes("table")||n.includes("club setup")||n.includes("billiard"))return "Table Sets";
+function productPrice(product){
+ return Number(country === "NG" ? product.ng_price : product.gh_price) || 0;
+}
+
+/* MULTIPLE IMAGE SUPPORT
+   Existing image_url values still work.
+   Multiple image URLs are separated by |.
+*/
+function getPhotos(product){
+ if(!product.image_url) return [];
+ return String(product.image_url)
+  .split("|")
+  .map(url=>url.trim())
+  .filter(url=>{
+   try{
+    const parsed = new URL(url);
+    return parsed.protocol === "https:" || parsed.protocol === "http:";
+   }catch(e){return false;}
+  });
+}
+
+function escapeHTML(value){
+ return String(value ?? "").replace(/[&<>"']/g,char=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+ }[char]));
+}
+
+function categoryFor(product){
+ const name = (product.name || "").toLowerCase();
+ if(name.includes("complete") || name.includes("bundle") || name.includes("set")) return "Complete Table Sets";
+ if(name.includes("table")) return "Snooker Tables";
+ if(name.includes("cue") || name.includes("club")) return name.includes("case") ? "Cue Cases" : "Cues";
+ if(name.includes("ball")) return "Ball Sets";
+ if(name.includes("case")) return "Cue Cases";
+ if(name.includes("light") || name.includes("lamp")) return "Lighting";
  return "Accessories";
 }
 
-function country(){return document.getElementById("country").value}
-function currency(){return country()==="Nigeria"?"₦":"GH₵"}
-function money(amount){return currency()+Number(amount||0).toLocaleString("en",{maximumFractionDigits:2})}
-function price(p){return country()==="Nigeria"?Number(p.ng_price||0):Number(p.gh_price||0)}
-
 async function loadProducts(){
- const message=document.getElementById("shopMessage");
- const grid=document.getElementById("productGrid");
- message.textContent="Loading products...";
- grid.innerHTML="";
-
+ const area = document.getElementById("products");
+ area.innerHTML = '<div class="empty">Loading products...</div>';
  try{
-  const {data,error}=await db.rpc("get_shop_products");
-  if(error)throw error;
-
-  products=(data||[]).map(p=>({
-   id:String(p.id),
-   name:p.name||"Snooker Product",
-   gh_price:Number(p.gh_price||0),
-   ng_price:Number(p.ng_price||0),
-   image_url:p.image_url||"",
-   description:p.description||"Contact us for product details.",
-   category:inferCategory(p.name)
-  }));
-
-  if(!products.length){
-   message.textContent="Our product catalogue is currently empty. Please check again soon.";
-   return;
-  }
-
-  message.textContent="";
+  const {data,error} = await db.rpc("get_shop_products");
+  if(error) throw error;
+  products = Array.isArray(data) ? data : [];
+  renderCategories();
   renderProducts();
-  renderCart();
-
  }catch(error){
   console.error("Product loading error:",error);
-  message.textContent="We could not load the products. Please refresh the page or contact ziddrisu341@gmail.com.";
+  area.innerHTML = '<div class="empty">We could not load products right now. Please refresh the page or contact customer support.</div>';
+  document.getElementById("productTotal").textContent = "Products unavailable";
  }
+}
+
+function renderCategories(){
+ document.getElementById("categories").innerHTML = categories.map(category=>`
+  <button class="category ${selectedCategory===category?'active':''}"
+   onclick="selectCategory('${category}')">${category}</button>
+ `).join("");
+}
+
+function selectCategory(category){
+ selectedCategory = category;
+ renderCategories();
+ renderProducts();
 }
 
 function renderProducts(){
- const cat=document.getElementById("category").value;
- const list=products.filter(p=>cat==="All"||p.category===cat);
- const grid=document.getElementById("productGrid");
+ const search = document.getElementById("search").value.toLowerCase().trim();
+ const sort = document.getElementById("sort").value;
 
+ let list = products.filter(product=>{
+  const matchesSearch = (product.name || "").toLowerCase().includes(search) ||
+   (product.description || "").toLowerCase().includes(search);
+  const matchesCategory = selectedCategory === "All" ||
+   categoryFor(product) === selectedCategory;
+  return matchesSearch && matchesCategory;
+ });
+
+ if(sort === "low") list.sort((a,b)=>productPrice(a)-productPrice(b));
+ if(sort === "high") list.sort((a,b)=>productPrice(b)-productPrice(a));
+ if(sort === "name") list.sort((a,b)=>(a.name||"").localeCompare(b.name||""));
+
+ document.getElementById("productTotal").textContent = list.length + " products";
+
+ const area = document.getElementById("products");
  if(!list.length){
-  grid.innerHTML="<p>No products are available in this category yet.</p>";
+  area.innerHTML = '<div class="empty">No products found. Try another search or category.</div>';
   return;
  }
 
- grid.innerHTML=list.map(p=>`
- <article class="product">
-  <div class="product-image">
-   <img src="${escapeHTML(p.image_url)}" alt="${escapeHTML(p.name)}" loading="lazy"
-    onerror="this.onerror=null;this.src='https://placehold.co/600x400/102d20/ffffff?text=Snooker+Equipment'">
-   <span class="delivery-badge">🚚 2–3 DAYS DELIVERY*</span>
-  </div>
-  <div class="product-body">
-   <h3>${escapeHTML(p.name)}</h3>
-   <p>${escapeHTML(p.description)}</p>
-   <div class="price">${money(price(p))}</div>
-   <button class="primary" onclick="orderNow('${escapeHTML(p.id)}')">ORDER NOW</button>
-  </div>
- </article>`).join("");
+ area.innerHTML = list.map(product=>{
+  const photos = getPhotos(product);
+  const firstPhoto = photos[0] || "";
+  const photoCount = photos.length;
+  const image = firstPhoto
+   ? `<img src="${escapeHTML(firstPhoto)}" alt="${escapeHTML(product.name)}" loading="lazy" onerror="this.style.display='none'">`
+   : `<div style="height:100%;display:flex;align-items:center;justify-content:center;color:#718078">Photo coming soon</div>`;
+
+  return `
+   <article class="product">
+    <div class="product-image">
+     ${image}
+     ${photoCount ? `<span class="photo-count">▧ ${photoCount} photo${photoCount===1?'':'s'}</span>` : ""}
+    </div>
+    <div class="product-info">
+     <h3>${escapeHTML(product.name)}</h3>
+     <p>${escapeHTML(product.description || "Quality snooker product. Contact us for more information.")}</p>
+     <div class="price">${money(productPrice(product))}</div>
+     <div class="product-actions">
+      ${photoCount ? `<button class="view-btn" onclick="openGallery('${escapeHTML(String(product.id))}')">VIEW PHOTOS</button>` : ""}
+      <button class="order-btn" onclick="addToCart('${escapeHTML(String(product.id))}')">ADD TO CART</button>
+     </div>
+    </div>
+   </article>
+  `;
+ }).join("");
 }
 
-function orderNow(id){
- const product=products.find(p=>p.id===String(id));
- if(!product)return;
-
- const item=cart.find(x=>x.id===String(id));
- if(item)item.qty++;
- else cart.push({id:String(id),qty:1});
-
- renderCart();
- document.getElementById("checkout").scrollIntoView({behavior:"smooth"});
+/* GALLERY */
+function openGallery(productId){
+ const product = products.find(item=>String(item.id)===String(productId));
+ if(!product) return;
+ galleryPhotos = getPhotos(product);
+ if(!galleryPhotos.length) return;
+ galleryIndex = 0;
+ document.getElementById("galleryTitle").textContent = product.name;
+ showGalleryPhoto();
+ document.getElementById("galleryModal").classList.add("show");
 }
 
-function changeQty(id,change){
- const item=cart.find(x=>x.id===String(id));
- if(!item)return;
+function showGalleryPhoto(){
+ const main = document.getElementById("galleryMain");
+ main.src = galleryPhotos[galleryIndex];
+ main.alt = "Product photo " + (galleryIndex+1);
+ document.getElementById("galleryPosition").textContent =
+  (galleryIndex+1) + " / " + galleryPhotos.length;
 
- item.qty+=change;
- if(item.qty<=0)cart=cart.filter(x=>x.id!==String(id));
- renderCart();
+ document.getElementById("galleryThumbs").innerHTML =
+  galleryPhotos.map((photo,index)=>`
+   <img src="${escapeHTML(photo)}" class="${index===galleryIndex?'selected':''}"
+    onclick="selectGalleryPhoto(${index})" alt="Photo ${index+1}">
+  `).join("");
 }
 
-function total(){
+function selectGalleryPhoto(index){
+ galleryIndex = index;
+ showGalleryPhoto();
+}
+function movePhoto(direction){
+ if(!galleryPhotos.length) return;
+ galleryIndex = (galleryIndex + direction + galleryPhotos.length) % galleryPhotos.length;
+ showGalleryPhoto();
+}
+
+/* CART */
+function addToCart(productId){
+ const product = products.find(item=>String(item.id)===String(productId));
+ if(!product) return;
+
+ const existing = cart.find(item=>String(item.id)===String(productId));
+ if(existing) existing.quantity++;
+ else cart.push({id:product.id,quantity:1});
+
+ updateCart();
+ alert(product.name + " added to your cart!");
+}
+
+function updateCart(){
+ const count = cart.reduce((sum,item)=>sum+item.quantity,0);
+ document.getElementById("cartCount").textContent = count;
+}
+
+function cartTotal(){
  return cart.reduce((sum,item)=>{
-  const p=products.find(x=>x.id===item.id);
-  return sum+(p?price(p)*item.qty:0);
+  const product = products.find(p=>String(p.id)===String(item.id));
+  return sum + (product ? productPrice(product)*item.quantity : 0);
  },0);
 }
 
+function openCart(){
+ renderCart();
+ document.getElementById("cartModal").classList.add("show");
+}
+
 function renderCart(){
- document.getElementById("cartCount").textContent=cart.reduce((s,x)=>s+x.qty,0);
-
- const area=document.getElementById("cartItems");
- const validCart=cart.filter(item=>products.some(p=>p.id===item.id));
-
- if(!validCart.length){
-  area.innerHTML="Your cart is empty.";
+ const area = document.getElementById("cartItems");
+ if(!cart.length){
+  area.innerHTML = '<div class="empty">Your cart is empty.</div>';
  }else{
-  area.innerHTML=validCart.map(item=>{
-   const p=products.find(x=>x.id===item.id);
-   const image=p.image_url||"https://placehold.co/300x250/102d20/ffffff?text=Snooker+Product";
-
+  area.innerHTML = cart.map(item=>{
+   const product = products.find(p=>String(p.id)===String(item.id));
+   if(!product) return "";
    return `
-   <div class="cart-row">
-    <div class="cart-product">
-     <img src="${escapeHTML(image)}" alt="${escapeHTML(p.name)}" loading="lazy"
-      onerror="this.onerror=null;this.src='https://placehold.co/300x250/102d20/ffffff?text=Snooker+Product'">
-     <div class="cart-product-info">
-      <strong>${escapeHTML(p.name)}</strong>
-      <small>${money(price(p))} each</small>
+    <div class="cart-row">
+     <div><strong>${escapeHTML(product.name)}</strong>
+      <small>${money(productPrice(product))} each</small></div>
+     <div class="quantity">
+      <button onclick="changeQuantity('${escapeHTML(String(item.id))}',-1)">−</button>
+      <strong>${item.quantity}</strong>
+      <button onclick="changeQuantity('${escapeHTML(String(item.id))}',1)">+</button>
      </div>
     </div>
-    <div class="qty">
-     <button type="button" onclick="changeQty('${escapeHTML(p.id)}',-1)">−</button>
-     <span>${item.qty}</span>
-     <button type="button" onclick="changeQty('${escapeHTML(p.id)}',1)">+</button>
-    </div>
-   </div>`;
+   `;
   }).join("");
  }
-
- document.getElementById("cartTotal").textContent="Total: "+money(total());
+ document.getElementById("cartTotal").textContent = "Total: " + money(cartTotal());
 }
 
-function clearCart(){
- cart=[];
+function changeQuantity(productId,change){
+ const item = cart.find(row=>String(row.id)===String(productId));
+ if(!item) return;
+ item.quantity += change;
+ if(item.quantity <= 0) cart = cart.filter(row=>String(row.id)!==String(productId));
+ updateCart();
  renderCart();
 }
 
-function updatePrices(){
- renderProducts();
- renderCart();
- showPaymentInstructions();
- document.getElementById("deliveryCountry").value=country();
+function openCheckout(){
+ if(!cart.length){
+  alert("Please add a product to your cart first.");
+  return;
+ }
+ closeModal("cartModal");
+ renderCheckoutSummary();
+ document.getElementById("deliveryCountry").value = country==="NG" ? "Nigeria" : "Ghana";
+ document.getElementById("checkoutModal").classList.add("show");
+ updatePaymentInstructions();
 }
 
-function syncCountry(){
- document.getElementById("country").value=document.getElementById("deliveryCountry").value;
- updatePrices();
+function renderCheckoutSummary(){
+ const summary = cart.map(item=>{
+  const product = products.find(p=>String(p.id)===String(item.id));
+  if(!product) return "";
+  return `<div class="cart-row"><span>${escapeHTML(product.name)} × ${item.quantity}</span><strong>${money(productPrice(product)*item.quantity)}</strong></div>`;
+ }).join("");
+ document.getElementById("checkoutSummary").innerHTML = summary;
+ document.getElementById("checkoutTotal").textContent = "Order total: " + money(cartTotal());
 }
 
-function showPaymentInstructions(){
- const el=document.getElementById("paymentInstructions");
+function updatePaymentInstructions(){
+ const deliveryCountry = document.getElementById("deliveryCountry").value;
+ const method = document.getElementById("paymentMethod").value;
+ const box = document.getElementById("paymentInstructions");
 
- if(country()==="Ghana"){
-  el.innerHTML=`<strong>Ghana — Telecel Cash</strong><br>
-   Account name: Joycelyn Obeng<br>
-   Number: 0501101288<br><br>
-   Please wait for order confirmation before paying.
-   After payment, enter your transaction reference.
-   Your order is manually checked.`;
+ if(deliveryCountry === "Ghana" && method === "Telecel Cash"){
+  box.innerHTML = `
+   <strong>Telecel Cash payment details</strong><br>
+   Number: <strong>${PAYMENT_NUMBER}</strong><br>
+   Account name: <strong>${PAYMENT_NAME}</strong><br><br>
+   Please make payment and enter your transaction reference below.
+   Your payment will be checked and approved manually by our admin.
+  `;
  }else{
-  el.innerHTML=`<strong>Nigeria — Naira payment</strong><br>
-   Your order will first be submitted for confirmation.
-   We will confirm the naira amount, exchange rate,
-   transfer service and payout instructions before you send money.
-   <br><br><strong>Do not send naira directly to the Ghana Telecel Cash number.</strong>
-   We will provide the confirmed transfer route after reviewing your order.`;
+  box.innerHTML = `
+   <strong>Payment instructions</strong><br>
+   Please contact our support team on
+   <a href="https://wa.me/${WHATSAPP}" target="_blank">WhatsApp</a>
+   for payment instructions for your country before making payment.
+   Do not send money to an unconfirmed account.
+  `;
  }
 }
 
-/* CUSTOMER ORDER SUBMISSION */
-document.getElementById("orderForm").addEventListener("submit",async function(e){
- e.preventDefault();
-
- const msg=document.getElementById("message");
- const btn=document.getElementById("placeOrder");
+/* ORDER SUBMISSION */
+document.getElementById("checkoutForm").addEventListener("submit",async function(event){
+ event.preventDefault();
 
  if(!cart.length){
-  msg.textContent="Please add a product to your cart first.";
+  showCheckoutMessage("Your cart is empty.","error");
   return;
  }
 
- const selectedCountry=country();
+ const button = document.getElementById("submitOrder");
+ button.disabled = true;
+ button.textContent = "SUBMITTING...";
 
- if(document.getElementById("deliveryCountry").value!==selectedCountry){
-  msg.textContent="Please make sure your selected country matches your delivery country.";
-  return;
- }
+ const deliveryCountry = document.getElementById("deliveryCountry").value;
+ const currency = deliveryCountry === "Nigeria" ? "NGN" : "GHS";
+ const total = cartTotal();
 
- const orderTotal=total();
+ const productNames = cart.map(item=>{
+  const product = products.find(p=>String(p.id)===String(item.id));
+  return product ? `${product.name} x ${item.quantity}` : "";
+ }).filter(Boolean).join(", ");
 
- if(orderTotal<=0){
-  msg.textContent="Your order total is invalid. Please check your cart.";
-  return;
- }
-
- const orderCurrency=selectedCountry==="Nigeria"?"NGN":"GHS";
-
- const itemSummary=cart.map(item=>{
-  const p=products.find(x=>x.id===item.id);
-  return p?`${p.name} x ${item.qty}`:"";
- }).filter(Boolean).join(" | ");
-
- const quantity=cart.reduce((s,x)=>s+x.qty,0);
-
- const paymentMethod=selectedCountry==="Ghana"
-  ?"Telecel Cash"
-  :"Nigeria transfer — instructions to be confirmed";
-
- const reference=document.getElementById("paymentReference").value.trim();
-
- const order={
-  user_id:null,
-  customer_name:document.getElementById("customerName").value.trim(),
-  customer_email:document.getElementById("customerEmail").value.trim(),
-  customer_phone:document.getElementById("customerPhone").value.trim(),
-  product_name:itemSummary,
-  quantity:quantity,
-  total_amount:orderTotal,
-  payment_method:paymentMethod,
-  payment_reference:reference||null,
-  payment_status:"pending",
-  order_status:"pending",
-  country:selectedCountry,
-  currency:orderCurrency,
-  delivery_region:document.getElementById("deliveryRegion").value.trim(),
-  delivery_address:document.getElementById("deliveryAddress").value.trim(),
-  customer_note:document.getElementById("customerNote").value.trim()
+ const order = {
+  user_id: null,
+  customer_name: document.getElementById("customerName").value.trim(),
+  customer_phone: document.getElementById("customerPhone").value.trim(),
+  customer_email: document.getElementById("customerEmail").value.trim(),
+  product_name: productNames,
+  quantity: cart.reduce((sum,item)=>sum+item.quantity,0),
+  total_amount: total,
+  payment_method: document.getElementById("paymentMethod").value,
+  payment_reference: document.getElementById("paymentReference").value.trim(),
+  payment_status: "pending",
+  order_status: "pending",
+  country: deliveryCountry,
+  currency: currency,
+  delivery_region: document.getElementById("deliveryRegion").value.trim(),
+  delivery_address: document.getElementById("deliveryAddress").value.trim(),
+  customer_note: document.getElementById("customerNote").value.trim()
  };
 
- btn.disabled=true;
- btn.textContent="SUBMITTING ORDER...";
- msg.textContent="Submitting your order...";
-
  try{
-  const {error}=await db.from("orders").insert([order]);
-  if(error)throw error;
+  const {data,error} = await db.from("orders").insert([order]).select();
 
-  msg.textContent=
-   "Thank you! Your order has been submitted successfully. "+
-   "Your payment is pending manual verification. "+
-   "We will contact you using the details provided.";
+  if(error) throw error;
 
-  cart=[];
-  renderCart();
+  cart = [];
+  updateCart();
+  closeModal("checkoutModal");
 
-  document.getElementById("orderForm").reset();
+  document.getElementById("checkoutForm").reset();
 
-  document.getElementById("country").value=selectedCountry;
-  document.getElementById("deliveryCountry").value=selectedCountry;
+  alert("Your order has been submitted successfully! Your order and payment are pending admin review. Thank you for shopping with SNOOKER SHOP.");
 
-  showPaymentInstructions();
+  const message = encodeURIComponent(
+   "Hello SNOOKER SHOP, I have submitted an order. Please help me confirm the next steps."
+  );
+  window.open("https://wa.me/"+WHATSAPP+"?text="+message,"_blank");
 
  }catch(error){
   console.error("Order submission error:",error);
-  msg.textContent=
-   "We could not submit your order: "+
-   (error.message||"Please try again or contact ziddrisu341@gmail.com.");
+  showCheckoutMessage("We could not submit your order: "+(error.message || "Please try again."),"error");
  }finally{
-  btn.disabled=false;
-  btn.textContent="SUBMIT ORDER";
+  button.disabled = false;
+  button.textContent = "SUBMIT ORDER";
  }
 });
 
-showPaymentInstructions();
-renderCart();
+function showCheckoutMessage(message,type){
+ const area = document.getElementById("checkoutMessage");
+ area.className = "status " + (type==="error"?"error":"");
+ area.textContent = message;
+}
+
+function closeModal(id){
+ document.getElementById(id).classList.remove("show");
+}
+
+function outsideClose(event,id){
+ if(event.target.id===id) closeModal(id);
+}
+
+function changeCountry(){
+ country = document.getElementById("country").value;
+ renderProducts();
+ if(document.getElementById("cartModal").classList.contains("show")) renderCart();
+ if(document.getElementById("checkoutModal").classList.contains("show")) renderCheckoutSummary();
+}
+
 loadProducts();
 </script>
-
 </body>
 </html>
