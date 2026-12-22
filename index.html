@@ -3,43 +3,25 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#102d20">
 <title>SNOOKER SHOP | Snooker Tables & Equipment</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
-:root{
- --green:#102d20;--green2:#194b35;--gold:#d7ad55;
- --cream:#f6f5f0;--white:#fff;--dark:#17231d;
- --muted:#718078;--red:#b83232;
-}
+:root{--green:#102d20;--green2:#194b35;--gold:#d7ad55;--cream:#f6f5f0;--white:#fff;--dark:#17231d;--muted:#718078;--red:#b83232}
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:var(--cream);color:var(--dark)}
-button,input,select,textarea{font:inherit}
-button{cursor:pointer}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
 header{background:var(--green);color:white;padding:16px 5%;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
-.brand{font-size:24px;font-weight:900;letter-spacing:1px}
-.brand span{color:var(--gold)}
+.brand{font-size:24px;font-weight:900;letter-spacing:1px}.brand span{color:var(--gold)}
 .header-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
 .btn{border:0;border-radius:8px;padding:12px 17px;font-weight:bold}
-.btn-gold{background:var(--gold);color:#17231d}
-.btn-light{background:white;color:var(--green)}
-.btn-green{background:var(--green);color:white}
-
-.hero{
- background:linear-gradient(120deg,#0b2118ee,#194b35dd),
- url("https://images.unsplash.com/photo-1609710228159-0fa9bd7c9b5f?auto=format&fit=crop&w=1600&q=85") center/cover;
- color:white;padding:75px 7%;min-height:310px
-}
+.btn-gold{background:var(--gold);color:#17231d}.btn-light{background:white;color:var(--green)}.btn-green{background:var(--green);color:white}
+.hero{background:linear-gradient(120deg,#0b2118ee,#194b35dd),url("https://images.unsplash.com/photo-1609710228159-0fa9bd7c9b5f?auto=format&fit=crop&w=1600&q=85") center/cover;color:white;padding:75px 7%;min-height:310px}
 .hero h1{font-size:clamp(32px,5vw,55px);max-width:700px;margin:0 0 15px}
 .hero p{max-width:600px;line-height:1.7;color:#e8eee9}
 .hero .btn{margin-top:12px}
-.delivery-tag{
- display:inline-block;background:var(--gold);color:#17231d;
- padding:10px 15px;border-radius:30px;font-weight:900;
- margin:8px 0 12px
-}
+.delivery-tag{display:inline-block;background:var(--gold);color:#17231d;padding:10px 15px;border-radius:30px;font-weight:900;margin:8px 0 12px}
 .notice{background:#fff6df;color:#6b4b12;text-align:center;padding:12px;font-size:13px;line-height:1.6}
 .container{max-width:1250px;margin:auto;padding:28px 18px}
 .section-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
@@ -50,34 +32,10 @@ header{background:var(--green);color:white;padding:16px 5%;display:flex;align-it
 .categories{display:flex;gap:8px;overflow-x:auto;padding:5px 0 12px;margin-bottom:12px;min-height:48px}
 .category{white-space:nowrap;flex-shrink:0;border:1px solid #d2d9d3;background:white;color:var(--green);padding:10px 15px;border-radius:30px}
 .category.active{background:var(--green);color:white}
-
-.category-showcase{
- display:grid;
- grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
- gap:12px;
- margin:18px 0 25px;
-}
-.category-showcase button{
- background:white;
- border:1px solid #dce4dd;
- border-radius:12px;
- padding:20px 10px;
- color:#102d20;
- font-weight:bold;
- line-height:1.7;
- min-height:100px;
- box-shadow:0 3px 12px #14291b0d;
- transition:.2s;
-}
-.category-showcase button:hover{
- background:#eaf1eb;
- transform:translateY(-2px);
-}
-.category-showcase button .category-icon{
- display:block;
- font-size:27px;
- margin-bottom:5px;
-}
+.category-showcase{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin:18px 0 25px}
+.category-showcase button{background:white;border:1px solid #dce4dd;border-radius:12px;padding:20px 10px;color:#102d20;font-weight:bold;line-height:1.7;min-height:100px;box-shadow:0 3px 12px #14291b0d;transition:.2s}
+.category-showcase button:hover{background:#eaf1eb;transform:translateY(-2px)}
+.category-showcase button .category-icon{display:block;font-size:27px;margin-bottom:5px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:20px}
 .product{background:white;border-radius:13px;overflow:hidden;box-shadow:0 3px 15px #14291b12;display:flex;flex-direction:column}
 .product-image{height:205px;background:#e9eee9;position:relative;overflow:hidden}
@@ -89,14 +47,9 @@ header{background:var(--green);color:white;padding:16px 5%;display:flex;align-it
 .price{font-size:20px;font-weight:900;color:var(--green);margin:8px 0 13px}
 .product-actions{display:flex;gap:8px;flex-wrap:wrap}
 .product-actions button{flex:1;padding:11px 8px;border-radius:7px;border:0;font-weight:bold}
-.view-btn{background:#edf2ee;color:var(--green)}
-.order-btn{background:var(--gold);color:#17231d}
+.view-btn{background:#edf2ee;color:var(--green)}.order-btn{background:var(--gold);color:#17231d}
 .empty{text-align:center;padding:45px 15px;color:var(--muted);grid-column:1/-1}
-.delivery-panel{
- background:#eaf1eb;border:1px solid #d4e2d5;
- border-radius:12px;padding:17px;margin:20px 0;
- color:var(--green);line-height:1.6
-}
+.delivery-panel{background:#eaf1eb;border:1px solid #d4e2d5;border-radius:12px;padding:17px;margin:20px 0;color:var(--green);line-height:1.6}
 .delivery-panel strong{font-size:16px}
 footer{background:var(--green);color:white;padding:35px 6%;text-align:center;line-height:1.8}
 footer a{color:var(--gold);text-decoration:none}
@@ -126,18 +79,11 @@ footer a{color:var(--gold);text-decoration:none}
 .error{background:#fff0f0;color:#a52828}
 .whatsapp{position:fixed;right:17px;bottom:18px;width:56px;height:56px;border-radius:50%;background:#20bf62;color:white;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:27px;box-shadow:0 4px 15px #0003;z-index:50}
 @media(max-width:600px){
- header{padding:14px}
- .brand{font-size:20px}
- .hero{padding:55px 22px}
- .container{padding:23px 13px}
+ header{padding:14px}.brand{font-size:20px}.hero{padding:55px 22px}.container{padding:23px 13px}
  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
- .product-image{height:145px}
- .product-info{padding:11px}
- .product-info h3{font-size:14px}
- .product-info p{font-size:12px}
- .price{font-size:16px}
- .product-actions{flex-direction:column}
- .product-actions button{width:100%}
+ .product-image{height:145px}.product-info{padding:11px}.product-info h3{font-size:14px}
+ .product-info p{font-size:12px}.price{font-size:16px}
+ .product-actions{flex-direction:column}.product-actions button{width:100%}
  .controls input,.controls select{width:100%;min-width:0}
  .modal-box{padding:16px}
  .category-showcase{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
@@ -145,9 +91,7 @@ footer a{color:var(--gold);text-decoration:none}
 }
 </style>
 </head>
-
 <body>
-
 <header>
  <div class="brand">SNOOKER <span>SHOP</span></div>
  <div class="header-actions">
@@ -159,9 +103,7 @@ footer a{color:var(--gold);text-decoration:none}
  </div>
 </header>
 
-<div class="notice">
- <strong>DELIVERY: 1–3 DAYS</strong> — Estimated delivery in eligible areas, depending on location and product availability.
-</div>
+<div class="notice"><strong>DELIVERY: 1–3 DAYS</strong> — Estimated delivery in eligible areas, depending on location and product availability.</div>
 
 <section class="hero">
  <div class="delivery-tag">🚚 1–3 DAYS DELIVERY</div>
@@ -171,89 +113,43 @@ footer a{color:var(--gold);text-decoration:none}
 </section>
 
 <main class="container" id="shop">
+ <div class="section-heading"><h2>Explore Our Products</h2><span id="productTotal">Loading products...</span></div>
+ <div class="delivery-panel"><strong>🚚 Delivery in 1–3 Days</strong><br>We aim to deliver within 1–3 days in eligible areas. Actual timing depends on your delivery location and product availability.</div>
 
- <div class="section-heading">
-  <h2>Explore Our Products</h2>
-  <span id="productTotal">Loading products...</span>
- </div>
-
- <div class="delivery-panel">
-  <strong>🚚 Delivery in 1–3 Days</strong><br>
-  We aim to deliver within 1–3 days in eligible areas. Actual timing depends on your delivery location and product availability.
- </div>
-
- <div class="section-heading">
-  <h2>Shop by Category</h2>
- </div>
- <p class="section-intro">
-  Find the snooker equipment you need. Choose a category below to explore available products.
- </p>
+ <div class="section-heading"><h2>Shop by Category</h2></div>
+ <p class="section-intro">Find the snooker equipment you need. Choose a category below to explore available products.</p>
 
  <div class="category-showcase">
-  <button onclick="selectCategory('Imported Snooker Tables')">
-   <span class="category-icon">🌍</span>Imported Snooker Tables
-  </button>
-  <button onclick="selectCategory('Complete Table Sets')">
-   <span class="category-icon">🎱</span>Complete Table Sets
-  </button>
-  <button onclick="selectCategory('Snooker Tables')">
-   <span class="category-icon">🏆</span>Snooker Tables
-  </button>
-  <button onclick="selectCategory('Cues')">
-   <span class="category-icon">🎯</span>Snooker Cues
-  </button>
-  <button onclick="selectCategory('Ball Sets')">
-   <span class="category-icon">⚪</span>Ball Sets
-  </button>
-  <button onclick="selectCategory('Cue Cases')">
-   <span class="category-icon">🧳</span>Cue Cases
-  </button>
-  <button onclick="selectCategory('Lighting')">
-   <span class="category-icon">💡</span>Lighting
-  </button>
-  <button onclick="selectCategory('Accessories')">
-   <span class="category-icon">🛠️</span>Accessories
-  </button>
+  <button onclick="selectCategory('Imported Snooker Tables')"><span class="category-icon">🌍</span>Imported Snooker Tables</button>
+  <button onclick="selectCategory('Complete Table Sets')"><span class="category-icon">🎱</span>Complete Table Sets</button>
+  <button onclick="selectCategory('Snooker Tables')"><span class="category-icon">🏆</span>Snooker Tables</button>
+  <button onclick="selectCategory('Cues')"><span class="category-icon">🎯</span>Snooker Cues</button>
+  <button onclick="selectCategory('Ball Sets')"><span class="category-icon">⚪</span>Ball Sets</button>
+  <button onclick="selectCategory('Cue Cases')"><span class="category-icon">🧳</span>Cue Cases</button>
+  <button onclick="selectCategory('Lighting')"><span class="category-icon">💡</span>Lighting</button>
+  <button onclick="selectCategory('Accessories')"><span class="category-icon">🛠️</span>Accessories</button>
  </div>
 
- <div class="section-heading">
-  <h2 id="listingHeading">All Products</h2>
- </div>
-
+ <div class="section-heading"><h2 id="listingHeading">All Products</h2></div>
  <div class="controls">
   <input id="search" type="search" placeholder="Search by product, colour, size or style..." oninput="renderProducts()">
-
   <select id="styleFilter" onchange="renderProducts()">
    <option value="all">All colours and styles</option>
-   <option value="green">Green cloth</option>
-   <option value="blue">Blue cloth</option>
-   <option value="red">Red cloth</option>
-   <option value="black">Black finish</option>
-   <option value="brown">Brown finish</option>
-   <option value="purple">Purple cloth</option>
-   <option value="burgundy">Burgundy cloth</option>
-   <option value="grey">Grey finish</option>
-   <option value="gold">Gold / Luxury</option>
-   <option value="wood">Wooden finish</option>
-   <option value="compact">Compact / Home</option>
-   <option value="7ft">7ft tables</option>
-   <option value="8ft">8ft tables</option>
-   <option value="9ft">9ft tables</option>
+   <option value="green">Green cloth</option><option value="blue">Blue cloth</option>
+   <option value="red">Red cloth</option><option value="black">Black finish</option>
+   <option value="brown">Brown finish</option><option value="purple">Purple cloth</option>
+   <option value="burgundy">Burgundy cloth</option><option value="grey">Grey finish</option>
+   <option value="gold">Gold / Luxury</option><option value="wood">Wooden finish</option>
+   <option value="compact">Compact / Home</option><option value="7ft">7ft tables</option>
+   <option value="8ft">8ft tables</option><option value="9ft">9ft tables</option>
   </select>
-
   <select id="sort" onchange="renderProducts()">
-   <option value="default">Sort products</option>
-   <option value="low">Price: Low to High</option>
-   <option value="high">Price: High to Low</option>
-   <option value="name">Name: A to Z</option>
+   <option value="default">Sort products</option><option value="low">Price: Low to High</option>
+   <option value="high">Price: High to Low</option><option value="name">Name: A to Z</option>
   </select>
  </div>
-
  <div class="categories" id="categories"></div>
-
- <div class="grid" id="products">
-  <div class="empty">Loading our products...</div>
- </div>
+ <div class="grid" id="products"><div class="empty">Loading our products...</div></div>
 </main>
 
 <footer>
@@ -270,16 +166,9 @@ footer a{color:var(--gold);text-decoration:none}
 <!-- PRODUCT GALLERY -->
 <div class="modal" id="galleryModal" onclick="outsideClose(event,'galleryModal')">
  <div class="modal-box">
-  <div class="modal-head">
-   <h2 id="galleryTitle">Product photos</h2>
-   <button class="close" onclick="closeModal('galleryModal')">×</button>
-  </div>
+  <div class="modal-head"><h2 id="galleryTitle">Product photos</h2><button class="close" onclick="closeModal('galleryModal')">×</button></div>
   <img id="galleryMain" class="gallery-image" src="" alt="Product photo">
-  <div class="gallery-controls">
-   <button onclick="movePhoto(-1)">← Previous</button>
-   <span id="galleryPosition">1 / 1</span>
-   <button onclick="movePhoto(1)">Next →</button>
-  </div>
+  <div class="gallery-controls"><button onclick="movePhoto(-1)">← Previous</button><span id="galleryPosition">1 / 1</span><button onclick="movePhoto(1)">Next →</button></div>
   <div class="gallery-thumbs" id="galleryThumbs"></div>
  </div>
 </div>
@@ -287,12 +176,8 @@ footer a{color:var(--gold);text-decoration:none}
 <!-- CART -->
 <div class="modal" id="cartModal" onclick="outsideClose(event,'cartModal')">
  <div class="modal-box">
-  <div class="modal-head">
-   <h2>Your Shopping Cart</h2>
-   <button class="close" onclick="closeModal('cartModal')">×</button>
-  </div>
-  <div id="cartItems"></div>
-  <div class="total" id="cartTotal">Total: GH₵0.00</div>
+  <div class="modal-head"><h2>Your Shopping Cart</h2><button class="close" onclick="closeModal('cartModal')">×</button></div>
+  <div id="cartItems"></div><div class="total" id="cartTotal">Total: GH₵0.00</div>
   <button class="btn btn-gold" style="width:100%" onclick="openCheckout()">PROCEED TO CHECKOUT</button>
   <button class="btn btn-green" style="width:100%;margin-top:9px" onclick="closeModal('cartModal')">CONTINUE SHOPPING</button>
  </div>
@@ -301,66 +186,27 @@ footer a{color:var(--gold);text-decoration:none}
 <!-- CHECKOUT -->
 <div class="modal" id="checkoutModal" onclick="outsideClose(event,'checkoutModal')">
  <div class="modal-box">
-  <div class="modal-head">
-   <h2>Complete Your Order</h2>
-   <button class="close" onclick="closeModal('checkoutModal')">×</button>
-  </div>
-
-  <div class="delivery-panel">
-   <strong>🚚 Estimated delivery: 1–3 days</strong><br>
-   Delivery timing depends on your location and product availability.
-  </div>
-
-  <div id="checkoutSummary"></div>
-  <div class="total" id="checkoutTotal"></div>
-
+  <div class="modal-head"><h2>Complete Your Order</h2><button class="close" onclick="closeModal('checkoutModal')">×</button></div>
+  <div class="delivery-panel"><strong>🚚 Estimated delivery: 1–3 days</strong><br>Delivery timing depends on your location and product availability.</div>
+  <div id="checkoutSummary"></div><div class="total" id="checkoutTotal"></div>
   <form id="checkoutForm">
-   <div class="form-group">
-    <label>Full Name *</label>
-    <input id="customerName" required placeholder="Enter your full name">
+   <div class="form-group"><label>Full Name *</label><input id="customerName" required placeholder="Enter your full name"></div>
+   <div class="form-group"><label>Phone Number *</label><input id="customerPhone" required type="tel" placeholder="Your phone number"></div>
+   <div class="form-group"><label>Email Address</label><input id="customerEmail" type="email" placeholder="Your email address"></div>
+   <div class="form-group"><label>Country *</label>
+    <select id="deliveryCountry" required onchange="checkoutCountryChanged()"><option value="Ghana">Ghana</option><option value="Nigeria">Nigeria</option></select>
    </div>
-   <div class="form-group">
-    <label>Phone Number *</label>
-    <input id="customerPhone" required type="tel" placeholder="Your phone number">
-   </div>
-   <div class="form-group">
-    <label>Email Address</label>
-    <input id="customerEmail" type="email" placeholder="Your email address">
-   </div>
-   <div class="form-group">
-    <label>Country *</label>
-    <select id="deliveryCountry" required onchange="updatePaymentInstructions()">
-     <option value="Ghana">Ghana</option>
-     <option value="Nigeria">Nigeria</option>
-    </select>
-   </div>
-   <div class="form-group">
-    <label>Region / State *</label>
-    <input id="deliveryRegion" required placeholder="Enter your region or state">
-   </div>
-   <div class="form-group">
-    <label>Delivery Address *</label>
-    <textarea id="deliveryAddress" required placeholder="Enter your complete delivery address"></textarea>
-   </div>
-   <div class="form-group">
-    <label>Payment Method *</label>
+   <div class="form-group"><label>Region / State *</label><input id="deliveryRegion" required placeholder="Enter your region or state"></div>
+   <div class="form-group"><label>Delivery Address *</label><textarea id="deliveryAddress" required placeholder="Enter your complete delivery address"></textarea></div>
+   <div class="form-group"><label>Payment Method *</label>
     <select id="paymentMethod" required onchange="updatePaymentInstructions()">
      <option value="Telecel Cash">Telecel Cash</option>
      <option value="Contact for payment instructions">Contact for payment instructions</option>
     </select>
    </div>
-
    <div class="payment-box" id="paymentInstructions"></div>
-
-   <div class="form-group">
-    <label>Payment Transaction Reference</label>
-    <input id="paymentReference" placeholder="Enter transaction reference after payment">
-   </div>
-   <div class="form-group">
-    <label>Additional Note (optional)</label>
-    <textarea id="customerNote" placeholder="Any additional delivery or order instructions"></textarea>
-   </div>
-
+   <div class="form-group"><label>Payment Transaction Reference</label><input id="paymentReference" placeholder="Enter transaction reference after payment"></div>
+   <div class="form-group"><label>Additional Note (optional)</label><textarea id="customerNote" placeholder="Any additional delivery or order instructions"></textarea></div>
    <div id="checkoutMessage"></div>
    <button type="submit" class="btn btn-gold" style="width:100%" id="submitOrder">SUBMIT ORDER</button>
   </form>
@@ -368,535 +214,270 @@ footer a{color:var(--gold);text-decoration:none}
 </div>
 
 <script>
-/* SUPABASE CONNECTION */
-const SUPABASE_URL = "https://fimnexjtfljfkslcycsy.supabase.co";
-const SUPABASE_KEY = "sb_publishable_u1zEF_shvOXpJL-e7TyRCA_zfpe-3Sv";
-const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+/* SUPABASE */
+const SUPABASE_URL="https://fimnexjtfljfkslcycsy.supabase.co";
+const SUPABASE_KEY="sb_publishable_u1zEF_shvOXpJL-e7TyRCA_zfpe-3Sv";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 /* SHOP SETTINGS */
-const WHATSAPP = "15814047620";
-const PAYMENT_NUMBER = "0501101288";
-const PAYMENT_NAME = "Joycelyn Obeng";
+const WHATSAPP="15814047620";
+const PAYMENT_NUMBER="0501101288";
+const PAYMENT_NAME="Joycelyn Obeng";
+let products=[],cart=[],selectedCategory="All",country="GH",galleryPhotos=[],galleryIndex=0;
 
-let products = [];
-let cart = [];
-let selectedCategory = "All";
-let country = "GH";
-let galleryPhotos = [];
-let galleryIndex = 0;
+const categories=["All","Imported Snooker Tables","Complete Table Sets","Snooker Tables","Cues","Ball Sets","Cue Cases","Lighting","Accessories"];
+$("year").textContent=new Date().getFullYear();
 
-const categories = [
- "All",
- "Imported Snooker Tables",
- "Complete Table Sets",
- "Snooker Tables",
- "Cues",
- "Ball Sets",
- "Cue Cases",
- "Lighting",
- "Accessories"
-];
+function $(id){return document.getElementById(id)}
+function escapeHTML(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]))}
 
-document.getElementById("year").textContent = new Date().getFullYear();
-
-/* DISPLAY CATEGORIES */
-function renderCategories(){
- const area = document.getElementById("categories");
- area.innerHTML = categories.map(category=>`
-  <button class="category ${selectedCategory===category?'active':''}"
-   onclick="selectCategory('${category}')">${category}</button>
- `).join("");
+/* CATEGORY MARKER SAVED BY ADMIN */
+function savedCategory(product){
+ const description=String(product.description||"");
+ const marker=description.match(/\[\[SHOP_CATEGORY:([^\]]+)\]\]/i);
+ if(marker)return marker[1].trim();
+ return String(product.category||product.category_name||product.product_category||"").trim();
 }
-
-/* CATEGORY HEADING */
-function updateListingHeading(){
- document.getElementById("listingHeading").textContent =
-  selectedCategory === "All" ? "All Products" : selectedCategory;
+function cleanDescription(description){
+ return String(description||"").replace(/\[\[SHOP_CATEGORY:[^\]]+\]\]\s*/i,"").trim();
 }
-
-/* PRICE FORMATTING */
-function money(amount){
- const value = Number(amount || 0);
- return country === "NG"
-  ? "₦" + value.toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2})
-  : "GH₵" + value.toLocaleString("en-GH",{minimumFractionDigits:2,maximumFractionDigits:2});
-}
-
-function productPrice(product){
- return Number(country === "NG" ? product.ng_price : product.gh_price) || 0;
-}
-
-/* MULTIPLE PRODUCT PHOTOS */
-function getPhotos(product){
- if(!product.image_url) return [];
-
- return String(product.image_url)
-  .split("|")
-  .map(url=>url.trim())
-  .filter(url=>{
-   try{
-    const parsed = new URL(url);
-    return parsed.protocol === "https:" || parsed.protocol === "http:";
-   }catch(e){return false;}
-  });
-}
-
-function escapeHTML(value){
- return String(value ?? "").replace(/[&<>"']/g,char=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
- }[char]));
-}
-
-/* PRODUCT TEXT HELPERS */
 function productText(product){
- return [
-  product.name || "",
-  product.description || "",
-  product.category || "",
-  product.category_name || "",
-  product.product_category || ""
- ].join(" ").toLowerCase();
+ return [product.name||"",cleanDescription(product.description),product.category||"",product.category_name||"",product.product_category||"",savedCategory(product)].join(" ").toLowerCase();
 }
 
 /* CATEGORY DETECTION */
 function categoryFor(product){
- const text = productText(product);
-
- if(/\bimported\b|\bforeign made\b|\bmade abroad\b/.test(text) &&
-    /\b(table|snooker table|pool table)\b/.test(text)){
-  return "Imported Snooker Tables";
- }
-
- if(/complete table set|complete set|table bundle|snooker bundle/.test(text)){
-  return "Complete Table Sets";
- }
-
- if(/\b(bundle|starter pack|family pack|premium pack)\b/.test(text)){
-  return "Complete Table Sets";
- }
-
- if(/\b(cue case|cue bag|cue holder|cue cover|cue box|case)\b/.test(text)){
-  return "Cue Cases";
- }
-
- if(/\b(ball|balls|ball set|snooker balls)\b/.test(text)){
-  return "Ball Sets";
- }
-
- if(/\b(light|lighting|lamp|led|table light|scoreboard light)\b/.test(text)){
-  return "Lighting";
- }
-
- if(/\b(table|snooker table|pool table)\b/.test(text)){
-  return "Snooker Tables";
- }
-
- if(/\b(cue|cues|cue stick|cue sticks|club)\b/.test(text)){
-  return "Cues";
- }
-
- return "Accessories";
+ const chosen=savedCategory(product);
+ if(chosen&&categories.includes(chosen))return chosen;
+ const text=productText(product);
+ if(/\bimported\b|\bforeign made\b|\bmade abroad\b/.test(text)&&/\b(table|snooker table|pool table)\b/.test(text))return"Imported Snooker Tables";
+ if(/complete table set|complete set|table bundle|snooker bundle/.test(text))return"Complete Table Sets";
+ if(/\b(bundle|starter pack|family pack|premium pack)\b/.test(text))return"Complete Table Sets";
+ if(/\b(cue case|cue bag|cue holder|cue cover|cue box|case)\b/.test(text))return"Cue Cases";
+ if(/\b(ball|balls|ball set|snooker balls)\b/.test(text))return"Ball Sets";
+ if(/\b(light|lighting|lamp|led|table light|scoreboard light)\b/.test(text))return"Lighting";
+ if(/\b(table|snooker table|pool table)\b/.test(text))return"Snooker Tables";
+ if(/\b(cue|cues|cue stick|cue sticks|club)\b/.test(text))return"Cues";
+ return"Accessories";
 }
 
-/* COLOUR AND STYLE FILTER */
+/* CATEGORY BUTTONS */
+function renderCategories(){
+ $("categories").innerHTML=categories.map(c=>`<button class="category ${selectedCategory===c?"active":""}" onclick="selectCategory('${c}')">${c}</button>`).join("");
+}
+function updateListingHeading(){$("listingHeading").textContent=selectedCategory==="All"?"All Products":selectedCategory}
+
+/* PRICES */
+function money(amount){
+ const n=Number(amount||0);
+ return country==="NG"?"₦"+n.toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2}):
+ "GH₵"+n.toLocaleString("en-GH",{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function productPrice(p){return Number(country==="NG"?p.ng_price:p.gh_price)||0}
+
+/* PHOTOS */
+function getPhotos(product){
+ if(!product.image_url)return[];
+ return String(product.image_url).split("|").map(x=>x.trim()).filter(url=>{
+  try{const u=new URL(url);return u.protocol==="https:"||u.protocol==="http:"}catch(e){return false}
+ });
+}
+
+/* COLOUR / SIZE FILTER */
 function matchesStyle(product,style){
- if(style==="all") return true;
-
- const text = productText(product);
-
- const patterns = {
-  green: /\bgreen\b/,
-  blue: /\bblue\b/,
-  red: /\bred\b/,
-  black: /\bblack\b/,
-  brown: /\bbrown\b/,
-  purple: /\bpurple\b/,
-  burgundy: /\bburgundy\b/,
-  grey: /\bgrey\b|\bgray\b/,
-  wood: /\bwooden\b|\bwood\b|\bwalnut\b/,
-  gold: /\bgold\b|\bluxury\b|\bpremium\b/,
-  compact: /\bcompact\b|\bhome\b|\bsmall\b/,
-  "7ft": /\b7\s*ft\b|\b7ft\b/,
-  "8ft": /\b8\s*ft\b|\b8ft\b/,
-  "9ft": /\b9\s*ft\b|\b9ft\b/
+ if(style==="all")return true;
+ const t=productText(product);
+ const patterns={
+  green:/\bgreen\b/,blue:/\bblue\b/,red:/\bred\b/,black:/\bblack\b/,brown:/\bbrown\b/,
+  purple:/\bpurple\b/,burgundy:/\bburgundy\b/,grey:/\bgrey\b|\bgray\b/,
+  wood:/\bwooden\b|\bwood\b|\bwalnut\b/,gold:/\bgold\b|\bluxury\b|\bpremium\b/,
+  compact:/\bcompact\b|\bhome\b|\bsmall\b/,"7ft":/\b7\s*ft\b|\b7ft\b/,
+  "8ft":/\b8\s*ft\b|\b8ft\b/,"9ft":/\b9\s*ft\b|\b9ft\b/
  };
-
- return patterns[style] ? patterns[style].test(text) : true;
+ return patterns[style]?patterns[style].test(t):true;
 }
 
 /* LOAD PRODUCTS */
 async function loadProducts(){
- const area = document.getElementById("products");
- area.innerHTML = '<div class="empty">Loading products...</div>';
-
+ $("products").innerHTML='<div class="empty">Loading products...</div>';
  try{
-  const {data,error} = await db.rpc("get_shop_products");
-  if(error) throw error;
-
-  products = Array.isArray(data) ? data : [];
-
-  renderCategories();
-  renderProducts();
-
- }catch(error){
-  console.error("Product loading error:",error);
-
-  area.innerHTML = '<div class="empty">We could not load products right now. Please refresh the page or contact customer support.</div>';
-
-  document.getElementById("productTotal").textContent = "Products unavailable";
+  const {data,error}=await db.rpc("get_shop_products");if(error)throw error;
+  products=Array.isArray(data)?data:[];
+  renderCategories();renderProducts();
+ }catch(e){
+  console.error("Product loading error:",e);
+  $("products").innerHTML='<div class="empty">We could not load products right now. Please refresh the page or contact customer support.</div>';
+  $("productTotal").textContent="Products unavailable";
  }
 }
-
 function selectCategory(category){
- selectedCategory = category;
- renderCategories();
- renderProducts();
-
- document.getElementById("listingHeading").scrollIntoView({
-  behavior:"smooth",
-  block:"start"
- });
+ selectedCategory=category;renderCategories();renderProducts();
+ $("listingHeading").scrollIntoView({behavior:"smooth",block:"start"});
 }
 
-/* DISPLAY PRODUCTS */
+/* PRODUCT DISPLAY */
 function renderProducts(){
- const search = document.getElementById("search").value.toLowerCase().trim();
- const sort = document.getElementById("sort").value;
- const style = document.getElementById("styleFilter").value;
-
- let list = products.filter(product=>{
-  const matchesSearch = productText(product).includes(search);
-
-  const matchesCategory =
-   selectedCategory === "All" ||
-   categoryFor(product) === selectedCategory;
-
-  const matchesSelectedStyle = matchesStyle(product,style);
-
-  return matchesSearch && matchesCategory && matchesSelectedStyle;
+ const search=$("search").value.toLowerCase().trim(),sort=$("sort").value,style=$("styleFilter").value;
+ let list=products.filter(p=>{
+  const searchMatch=productText(p).includes(search);
+  const categoryMatch=selectedCategory==="All"||categoryFor(p)===selectedCategory;
+  return searchMatch&&categoryMatch&&matchesStyle(p,style);
  });
-
- if(sort === "low") list.sort((a,b)=>productPrice(a)-productPrice(b));
- if(sort === "high") list.sort((a,b)=>productPrice(b)-productPrice(a));
- if(sort === "name") list.sort((a,b)=>(a.name||"").localeCompare(b.name||""));
-
- document.getElementById("productTotal").textContent = list.length + " products";
- updateListingHeading();
-
- const area = document.getElementById("products");
-
- if(!list.length){
-  area.innerHTML = '<div class="empty">No products found. Try another colour, style or category. Please check back for new products.</div>';
-  return;
- }
-
- area.innerHTML = list.map(product=>{
-  const photos = getPhotos(product);
-  const firstPhoto = photos[0] || "";
-  const photoCount = photos.length;
-
-  const image = firstPhoto
-   ? `<img src="${escapeHTML(firstPhoto)}" alt="${escapeHTML(product.name)}" loading="lazy" onerror="this.style.display='none'">`
-   : `<div style="height:100%;display:flex;align-items:center;justify-content:center;color:#718078">Photo coming soon</div>`;
-
-  const safeId = JSON.stringify(String(product.id));
-
-  return `
-   <article class="product">
-    <div class="product-image">
-     ${image}
-     ${photoCount ? `<span class="photo-count">▧ ${photoCount} photo${photoCount===1?'':'s'}</span>` : ""}
-    </div>
-    <div class="product-info">
-     <h3>${escapeHTML(product.name)}</h3>
-     <p>${escapeHTML(product.description || "Quality snooker product. Contact us for more information.")}</p>
-     <div class="price">${money(productPrice(product))}</div>
-     <div class="product-actions">
-      ${photoCount ? `<button class="view-btn" onclick='openGallery(${safeId})'>VIEW PHOTOS</button>` : ""}
-      <button class="order-btn" onclick='addToCart(${safeId})'>ORDER NOW</button>
-     </div>
-    </div>
-   </article>
-  `;
+ if(sort==="low")list.sort((a,b)=>productPrice(a)-productPrice(b));
+ if(sort==="high")list.sort((a,b)=>productPrice(b)-productPrice(a));
+ if(sort==="name")list.sort((a,b)=>(a.name||"").localeCompare(b.name||""));
+ $("productTotal").textContent=list.length+" products";updateListingHeading();
+ if(!list.length){$("products").innerHTML='<div class="empty">No products found in this category yet. Try another category or check back for new products.</div>';return}
+ $("products").innerHTML=list.map(p=>{
+  const photos=getPhotos(p),first=photos[0]||"",count=photos.length,safeId=JSON.stringify(String(p.id));
+  const image=first?`<img src="${escapeHTML(first)}" alt="${escapeHTML(p.name)}" loading="lazy" onerror="this.style.display='none'">`:
+   `<div style="height:100%;display:flex;align-items:center;justify-content:center;color:#718078">Photo coming soon</div>`;
+  return `<article class="product"><div class="product-image">${image}${count?`<span class="photo-count">▧ ${count} photo${count===1?"":"s"}</span>`:""}</div>
+  <div class="product-info"><h3>${escapeHTML(p.name)}</h3><p>${escapeHTML(cleanDescription(p.description)||"Quality snooker product. Contact us for more information.")}</p>
+  <div class="price">${money(productPrice(p))}</div><div class="product-actions">
+  ${count?`<button class="view-btn" onclick='openGallery(${safeId})'>VIEW PHOTOS</button>`:""}
+  <button class="order-btn" onclick='addToCart(${safeId})'>ORDER NOW</button></div></div></article>`;
  }).join("");
 }
 
-/* PRODUCT GALLERY */
-function openGallery(productId){
- const product = products.find(item=>String(item.id)===String(productId));
- if(!product) return;
-
- galleryPhotos = getPhotos(product);
- if(!galleryPhotos.length) return;
-
- galleryIndex = 0;
- document.getElementById("galleryTitle").textContent = product.name;
- showGalleryPhoto();
- document.getElementById("galleryModal").classList.add("show");
+/* GALLERY */
+function openGallery(id){
+ const p=products.find(x=>String(x.id)===String(id));if(!p)return;
+ galleryPhotos=getPhotos(p);if(!galleryPhotos.length)return;
+ galleryIndex=0;$("galleryTitle").textContent=p.name;showGalleryPhoto();$("galleryModal").classList.add("show");
 }
-
 function showGalleryPhoto(){
- const main = document.getElementById("galleryMain");
- main.src = galleryPhotos[galleryIndex];
- main.alt = "Product photo " + (galleryIndex+1);
-
- document.getElementById("galleryPosition").textContent =
-  (galleryIndex+1) + " / " + galleryPhotos.length;
-
- document.getElementById("galleryThumbs").innerHTML =
-  galleryPhotos.map((photo,index)=>`
-   <img src="${escapeHTML(photo)}"
-    class="${index===galleryIndex?'selected':''}"
-    onclick="selectGalleryPhoto(${index})"
-    alt="Photo ${index+1}">
-  `).join("");
+ $("galleryMain").src=galleryPhotos[galleryIndex];$("galleryMain").alt="Product photo "+(galleryIndex+1);
+ $("galleryPosition").textContent=(galleryIndex+1)+" / "+galleryPhotos.length;
+ $("galleryThumbs").innerHTML=galleryPhotos.map((photo,i)=>`<img src="${escapeHTML(photo)}" class="${i===galleryIndex?"selected":""}" onclick="selectGalleryPhoto(${i})" alt="Photo ${i+1}">`).join("");
 }
-
-function selectGalleryPhoto(index){
- galleryIndex = index;
- showGalleryPhoto();
-}
-
-function movePhoto(direction){
- if(!galleryPhotos.length) return;
- galleryIndex = (galleryIndex + direction + galleryPhotos.length) % galleryPhotos.length;
- showGalleryPhoto();
-}
+function selectGalleryPhoto(i){galleryIndex=i;showGalleryPhoto()}
+function movePhoto(direction){if(!galleryPhotos.length)return;galleryIndex=(galleryIndex+direction+galleryPhotos.length)%galleryPhotos.length;showGalleryPhoto()}
 
 /* CART */
-function addToCart(productId){
- const product = products.find(item=>String(item.id)===String(productId));
- if(!product) return;
-
- const existing = cart.find(item=>String(item.id)===String(productId));
-
- if(existing) existing.quantity++;
- else cart.push({id:product.id,quantity:1});
-
- updateCart();
- alert(product.name + " added to your order!");
+function addToCart(id){
+ const p=products.find(x=>String(x.id)===String(id));if(!p)return;
+ const existing=cart.find(x=>String(x.id)===String(id));
+ if(existing)existing.quantity++;else cart.push({id:p.id,quantity:1});
+ updateCart();alert(p.name+" added to your order!");
 }
-
-function updateCart(){
- const count = cart.reduce((sum,item)=>sum+item.quantity,0);
- document.getElementById("cartCount").textContent = count;
-}
-
+function updateCart(){$("cartCount").textContent=cart.reduce((s,x)=>s+x.quantity,0)}
 function cartTotal(){
  return cart.reduce((sum,item)=>{
-  const product = products.find(p=>String(p.id)===String(item.id));
-  return sum + (product ? productPrice(product)*item.quantity : 0);
+  const p=products.find(x=>String(x.id)===String(item.id));
+  return sum+(p?productPrice(p)*item.quantity:0);
  },0);
 }
-
-function openCart(){
- renderCart();
- document.getElementById("cartModal").classList.add("show");
-}
-
+function openCart(){renderCart();$("cartModal").classList.add("show")}
 function renderCart(){
- const area = document.getElementById("cartItems");
-
- if(!cart.length){
-  area.innerHTML = '<div class="empty">Your cart is empty.</div>';
- }else{
-  area.innerHTML = cart.map(item=>{
-   const product = products.find(p=>String(p.id)===String(item.id));
-   if(!product) return "";
-
-   const safeId = JSON.stringify(String(item.id));
-
-   return `
-    <div class="cart-row">
-     <div>
-      <strong>${escapeHTML(product.name)}</strong>
-      <small>${money(productPrice(product))} each</small>
-     </div>
-     <div class="quantity">
-      <button onclick='changeQuantity(${safeId},-1)'>−</button>
-      <strong>${item.quantity}</strong>
-      <button onclick='changeQuantity(${safeId},1)'>+</button>
-     </div>
-    </div>
-   `;
-  }).join("");
- }
-
- document.getElementById("cartTotal").textContent = "Total: " + money(cartTotal());
+ if(!cart.length)$("cartItems").innerHTML='<div class="empty">Your cart is empty.</div>';
+ else $("cartItems").innerHTML=cart.map(item=>{
+  const p=products.find(x=>String(x.id)===String(item.id));if(!p)return"";
+  const id=JSON.stringify(String(item.id));
+  return `<div class="cart-row"><div><strong>${escapeHTML(p.name)}</strong><small>${money(productPrice(p))} each</small></div>
+  <div class="quantity"><button onclick='changeQuantity(${id},-1)'>−</button><strong>${item.quantity}</strong><button onclick='changeQuantity(${id},1)'>+</button></div></div>`;
+ }).join("");
+ $("cartTotal").textContent="Total: "+money(cartTotal());
 }
-
-function changeQuantity(productId,change){
- const item = cart.find(row=>String(row.id)===String(productId));
- if(!item) return;
-
- item.quantity += change;
-
- if(item.quantity <= 0){
-  cart = cart.filter(row=>String(row.id)!==String(productId));
- }
-
- updateCart();
- renderCart();
+function changeQuantity(id,change){
+ const item=cart.find(x=>String(x.id)===String(id));if(!item)return;
+ item.quantity+=change;if(item.quantity<=0)cart=cart.filter(x=>String(x.id)!==String(id));
+ updateCart();renderCart();
 }
 
 /* CHECKOUT */
 function openCheckout(){
- if(!cart.length){
-  alert("Please select a product first.");
-  return;
- }
-
+ if(!cart.length){alert("Please select a product first.");return}
  closeModal("cartModal");
- renderCheckoutSummary();
-
- document.getElementById("deliveryCountry").value =
-  country==="NG" ? "Nigeria" : "Ghana";
-
- document.getElementById("checkoutModal").classList.add("show");
- updatePaymentInstructions();
+ $("deliveryCountry").value=country==="NG"?"Nigeria":"Ghana";
+ renderCheckoutSummary();$("checkoutModal").classList.add("show");updatePaymentInstructions();
 }
-
 function renderCheckoutSummary(){
- const summary = cart.map(item=>{
-  const product = products.find(p=>String(p.id)===String(item.id));
-  if(!product) return "";
-
-  return `
-   <div class="cart-row">
-    <span>${escapeHTML(product.name)} × ${item.quantity}</span>
-    <strong>${money(productPrice(product)*item.quantity)}</strong>
-   </div>
-  `;
+ $("checkoutSummary").innerHTML=cart.map(item=>{
+  const p=products.find(x=>String(x.id)===String(item.id));if(!p)return"";
+  return `<div class="cart-row"><span>${escapeHTML(p.name)} × ${item.quantity}</span><strong>${money(productPrice(p)*item.quantity)}</strong></div>`;
  }).join("");
-
- document.getElementById("checkoutSummary").innerHTML = summary;
- document.getElementById("checkoutTotal").textContent = "Order total: " + money(cartTotal());
+ $("checkoutTotal").textContent="Order total: "+money(cartTotal());
+}
+function checkoutCountryChanged(){
+ country=$("deliveryCountry").value==="Nigeria"?"NG":"GH";
+ $("country").value=country;renderProducts();
+ renderCheckoutSummary();updatePaymentInstructions();
 }
 
 /* PAYMENT INSTRUCTIONS */
 function updatePaymentInstructions(){
- const deliveryCountry = document.getElementById("deliveryCountry").value;
- const method = document.getElementById("paymentMethod").value;
- const box = document.getElementById("paymentInstructions");
-
- if(deliveryCountry === "Ghana" && method === "Telecel Cash"){
-  box.innerHTML = `
-   <strong>Telecel Cash payment details</strong><br>
-   Number: <strong>${PAYMENT_NUMBER}</strong><br>
-   Account name: <strong>${PAYMENT_NAME}</strong><br><br>
-   Please make payment and enter your transaction reference below.
-   Your payment will be checked and approved manually by our admin.
-  `;
+ const deliveryCountry=$("deliveryCountry").value,method=$("paymentMethod"),box=$("paymentInstructions");
+ if(deliveryCountry==="Nigeria"){
+  method.value="Contact for payment instructions";
+  method.innerHTML='<option value="Contact for payment instructions">Contact for payment instructions</option>';
+  box.innerHTML=`<strong>Payment instructions for Nigeria</strong><br>Please contact our support team on <a href="https://wa.me/${WHATSAPP}" target="_blank" rel="noopener">WhatsApp</a> to confirm the available payment instructions before sending money. Do not send money to an unconfirmed account.`;
  }else{
-  box.innerHTML = `
-   <strong>Payment instructions</strong><br>
-   Please contact our support team on
-   <a href="https://wa.me/${WHATSAPP}" target="_blank" rel="noopener">WhatsApp</a>
-   for payment instructions for your country before making payment.
-   Do not send money to an unconfirmed account.
-  `;
+  method.innerHTML='<option value="Telecel Cash">Telecel Cash</option>';
+  method.value="Telecel Cash";
+  box.innerHTML=`<strong>Telecel Cash payment details</strong><br>Number: <strong>${PAYMENT_NUMBER}</strong><br>Account name: <strong>${PAYMENT_NAME}</strong><br><br>Please make payment and enter your transaction reference below. Your payment will be checked and approved manually by our admin.`;
  }
 }
 
 /* ORDER SUBMISSION */
-document.getElementById("checkoutForm").addEventListener("submit",async function(event){
+$("checkoutForm").addEventListener("submit",async function(event){
  event.preventDefault();
-
- if(!cart.length){
-  showCheckoutMessage("Your cart is empty.","error");
-  return;
- }
-
- const button = document.getElementById("submitOrder");
- button.disabled = true;
- button.textContent = "SUBMITTING...";
-
- const deliveryCountry = document.getElementById("deliveryCountry").value;
- const currency = deliveryCountry === "Nigeria" ? "NGN" : "GHS";
- const total = cartTotal();
-
- const productNames = cart.map(item=>{
-  const product = products.find(p=>String(p.id)===String(item.id));
-  return product ? `${product.name} x ${item.quantity}` : "";
+ if(!cart.length){showCheckoutMessage("Your cart is empty.","error");return}
+ const button=$("submitOrder");button.disabled=true;button.textContent="SUBMITTING...";
+ const deliveryCountry=$("deliveryCountry").value;
+ const currency=deliveryCountry==="Nigeria"?"NGN":"GHS";
+ const total=cartTotal();
+ const productNames=cart.map(item=>{
+  const p=products.find(x=>String(x.id)===String(item.id));
+  return p?`${p.name} x ${item.quantity}`:"";
  }).filter(Boolean).join(", ");
-
- const order = {
-  user_id: null,
-  customer_name: document.getElementById("customerName").value.trim(),
-  customer_phone: document.getElementById("customerPhone").value.trim(),
-  customer_email: document.getElementById("customerEmail").value.trim(),
-  product_name: productNames,
-  quantity: cart.reduce((sum,item)=>sum+item.quantity,0),
-  total_amount: total,
-  payment_method: document.getElementById("paymentMethod").value,
-  payment_reference: document.getElementById("paymentReference").value.trim(),
-  payment_status: "pending",
-  order_status: "pending",
-  country: deliveryCountry,
-  currency: currency,
-  delivery_region: document.getElementById("deliveryRegion").value.trim(),
-  delivery_address: document.getElementById("deliveryAddress").value.trim(),
-  customer_note: document.getElementById("customerNote").value.trim()
+ const order={
+  user_id:null,
+  customer_name:$("customerName").value.trim(),
+  customer_phone:$("customerPhone").value.trim(),
+  customer_email:$("customerEmail").value.trim(),
+  product_name:productNames,
+  quantity:cart.reduce((s,x)=>s+x.quantity,0),
+  total_amount:total,
+  payment_method:$("paymentMethod").value,
+  payment_reference:$("paymentReference").value.trim(),
+  payment_status:"pending",
+  order_status:"pending",
+  country:deliveryCountry,
+  currency:currency,
+  delivery_region:$("deliveryRegion").value.trim(),
+  delivery_address:$("deliveryAddress").value.trim(),
+  customer_note:$("customerNote").value.trim()
  };
-
  try{
-  const {data,error} = await db.from("orders").insert([order]).select();
-
-  if(error) throw error;
-
-  cart = [];
-  updateCart();
-  closeModal("checkoutModal");
-
-  document.getElementById("checkoutForm").reset();
-
+  const {error}=await db.from("orders").insert([order]);if(error)throw error;
+  cart=[];updateCart();closeModal("checkoutModal");$("checkoutForm").reset();
+  country="GH";$("country").value="GH";
   alert("Your order has been submitted successfully! Your order and payment are pending admin review. Thank you for shopping with SNOOKER SHOP.");
-
-  const message = encodeURIComponent(
-   "Hello SNOOKER SHOP, I have submitted an order. Please help me confirm the next steps."
-  );
-
+  const message=encodeURIComponent("Hello SNOOKER SHOP, I have submitted an order. Please help me confirm the next steps.");
   window.open("https://wa.me/"+WHATSAPP+"?text="+message,"_blank");
-
- }catch(error){
-  console.error("Order submission error:",error);
-  showCheckoutMessage("We could not submit your order: "+(error.message || "Please try again."),"error");
- }finally{
-  button.disabled = false;
-  button.textContent = "SUBMIT ORDER";
- }
+ }catch(e){
+  console.error("Order submission error:",e);
+  showCheckoutMessage("We could not submit your order: "+(e.message||"Please try again."),"error");
+ }finally{button.disabled=false;button.textContent="SUBMIT ORDER"}
 });
-
-function showCheckoutMessage(message,type){
- const area = document.getElementById("checkoutMessage");
- area.className = "status " + (type==="error"?"error":"");
- area.textContent = message;
-}
+function showCheckoutMessage(message,type){const a=$("checkoutMessage");a.className="status "+(type==="error"?"error":"");a.textContent=message}
 
 /* MODALS */
-function closeModal(id){
- document.getElementById(id).classList.remove("show");
-}
-
-function outsideClose(event,id){
- if(event.target.id===id) closeModal(id);
-}
+function closeModal(id){$(id).classList.remove("show")}
+function outsideClose(event,id){if(event.target.id===id)closeModal(id)}
 
 /* COUNTRY SWITCH */
 function changeCountry(){
- country = document.getElementById("country").value;
- renderProducts();
-
- if(document.getElementById("cartModal").classList.contains("show")){
-  renderCart();
- }
-
- if(document.getElementById("checkoutModal").classList.contains("show")){
-  renderCheckoutSummary();
+ country=$("country").value;renderProducts();
+ if($("cartModal").classList.contains("show"))renderCart();
+ if($("checkoutModal").classList.contains("show")){
+  $("deliveryCountry").value=country==="NG"?"Nigeria":"Ghana";
+  updatePaymentInstructions();renderCheckoutSummary();
  }
 }
 
-/* INITIALIZE */
+/* START */
 renderCategories();
 loadProducts();
 </script>
