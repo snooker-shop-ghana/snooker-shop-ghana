@@ -64,11 +64,9 @@ footer a{color:var(--gold);text-decoration:none}
 .form-group label{display:block;font-size:13px;font-weight:bold;margin-bottom:6px}
 .form-group input,.form-group select,.form-group textarea{width:100%;padding:12px;border:1px solid #d4ddd6;border-radius:7px;background:white}
 .form-group textarea{min-height:75px;resize:vertical}
-.cart-row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #eee}
-.cart-row small{display:block;color:var(--muted);margin-top:5px}
-.quantity{display:flex;align-items:center;gap:8px}
-.quantity button{border:0;background:#e9eee9;border-radius:5px;padding:6px 10px}
-.total{font-size:21px;font-weight:900;color:var(--green);text-align:right;margin:18px 0}
+.order-summary{background:#f1f5f1;border-radius:9px;padding:15px;margin:18px 0;line-height:1.7}
+.order-summary strong{color:var(--green)}
+.order-total{font-size:21px;font-weight:900;color:var(--green);text-align:right;margin:15px 0}
 .payment-box{background:#f1f5f1;border-radius:9px;padding:14px;margin:15px 0;font-size:14px;line-height:1.7}
 .status{padding:12px;border-radius:7px;background:#e8f4eb;color:#205b32;margin:12px 0;font-size:14px}
 .error{background:#fff0f0;color:#a52828}
@@ -85,6 +83,7 @@ footer a{color:var(--gold);text-decoration:none}
 </style>
 </head>
 <body>
+
 <header>
  <div class="brand">SNOOKER <span>SHOP</span></div>
  <div class="header-actions">
@@ -92,7 +91,6 @@ footer a{color:var(--gold);text-decoration:none}
    <option value="GH">Ghana 🇬🇭</option>
    <option value="NG">Nigeria 🇳🇬</option>
   </select>
-  <button class="btn btn-gold" onclick="openCart()">Cart (<span id="cartCount">0</span>)</button>
  </div>
 </header>
 
@@ -142,6 +140,7 @@ footer a{color:var(--gold);text-decoration:none}
 
 <a class="whatsapp" href="https://wa.me/15814047620" target="_blank" rel="noopener" aria-label="WhatsApp support">✆</a>
 
+<!-- PRODUCT GALLERY -->
 <div class="modal" id="galleryModal" onclick="outsideClose(event,'galleryModal')">
  <div class="modal-box">
   <div class="modal-head"><h2 id="galleryTitle">Product photos</h2><button class="close" onclick="closeModal('galleryModal')">×</button></div>
@@ -151,40 +150,90 @@ footer a{color:var(--gold);text-decoration:none}
  </div>
 </div>
 
-<div class="modal" id="cartModal" onclick="outsideClose(event,'cartModal')">
+<!-- DIRECT ORDER FORM -->
+<div class="modal" id="orderModal" onclick="outsideClose(event,'orderModal')">
  <div class="modal-box">
-  <div class="modal-head"><h2>Your Shopping Cart</h2><button class="close" onclick="closeModal('cartModal')">×</button></div>
-  <div id="cartItems"></div><div class="total" id="cartTotal">Total: GH₵0.00</div>
-  <button class="btn btn-gold" style="width:100%" onclick="openCheckout()">PROCEED TO CHECKOUT</button>
-  <button class="btn btn-green" style="width:100%;margin-top:9px" onclick="closeModal('cartModal')">CONTINUE SHOPPING</button>
- </div>
-</div>
+  <div class="modal-head">
+   <h2>Complete Your Order</h2>
+   <button class="close" onclick="closeModal('orderModal')">×</button>
+  </div>
 
-<div class="modal" id="checkoutModal" onclick="outsideClose(event,'checkoutModal')">
- <div class="modal-box">
-  <div class="modal-head"><h2>Complete Your Order</h2><button class="close" onclick="closeModal('checkoutModal')">×</button></div>
-  <div class="delivery-panel"><strong>🚚 Estimated delivery: 1–3 days</strong><br>Delivery timing depends on your location and product availability.</div>
-  <div id="checkoutSummary"></div><div class="total" id="checkoutTotal"></div>
-  <form id="checkoutForm">
-   <div class="form-group"><label>Full Name *</label><input id="customerName" required placeholder="Enter your full name"></div>
-   <div class="form-group"><label>Phone Number *</label><input id="customerPhone" required type="tel" placeholder="Your phone number"></div>
-   <div class="form-group"><label>Email Address</label><input id="customerEmail" type="email" placeholder="Your email address"></div>
-   <div class="form-group"><label>Country *</label>
-    <select id="deliveryCountry" required onchange="checkoutCountryChanged()"><option value="Ghana">Ghana</option><option value="Nigeria">Nigeria</option></select>
+  <div class="delivery-panel">
+   <strong>🚚 Estimated delivery: 1–3 days</strong><br>
+   Delivery timing depends on your location and product availability.
+  </div>
+
+  <div class="order-summary" id="orderSummary"></div>
+
+  <form id="orderForm">
+   <div class="form-group">
+    <label>Quantity *</label>
+    <input id="orderQuantity" type="number" min="1" max="100" value="1" required oninput="updateOrderSummary()">
    </div>
-   <div class="form-group"><label>Region / State *</label><input id="deliveryRegion" required placeholder="Enter your region or state"></div>
-   <div class="form-group"><label>Delivery Address *</label><textarea id="deliveryAddress" required placeholder="Enter your complete delivery address"></textarea></div>
-   <div class="form-group"><label>Payment Method *</label>
+
+   <div class="form-group">
+    <label>Full Name *</label>
+    <input id="customerName" required placeholder="Enter your full name">
+   </div>
+
+   <div class="form-group">
+    <label>Phone Number *</label>
+    <input id="customerPhone" required type="tel" placeholder="Your phone number">
+   </div>
+
+   <div class="form-group">
+    <label>Email Address</label>
+    <input id="customerEmail" type="email" placeholder="Your email address">
+   </div>
+
+   <div class="form-group">
+    <label>Country *</label>
+    <select id="deliveryCountry" required onchange="checkoutCountryChanged()">
+     <option value="Ghana">Ghana</option>
+     <option value="Nigeria">Nigeria</option>
+    </select>
+   </div>
+
+   <div class="form-group">
+    <label>Region / State *</label>
+    <input id="deliveryRegion" required placeholder="Enter your region or state">
+   </div>
+
+   <div class="form-group">
+    <label>City / Town *</label>
+    <input id="deliveryCity" required placeholder="Enter your city or town">
+   </div>
+
+   <div class="form-group">
+    <label>Full Delivery Address *</label>
+    <textarea id="deliveryAddress" required placeholder="House number, street name, landmark and other directions"></textarea>
+   </div>
+
+   <div class="form-group">
+    <label>Payment Method *</label>
     <select id="paymentMethod" required onchange="updatePaymentInstructions()">
      <option value="Telecel Cash">Telecel Cash</option>
      <option value="Contact for payment instructions">Contact for payment instructions</option>
     </select>
    </div>
+
    <div class="payment-box" id="paymentInstructions"></div>
-   <div class="form-group"><label>Payment Transaction Reference</label><input id="paymentReference" placeholder="Enter transaction reference after payment"></div>
-   <div class="form-group"><label>Additional Note (optional)</label><textarea id="customerNote" placeholder="Any additional delivery or order instructions"></textarea></div>
-   <div id="checkoutMessage"></div>
-   <button type="submit" class="btn btn-gold" style="width:100%" id="submitOrder">SUBMIT ORDER</button>
+
+   <div class="form-group">
+    <label>Payment Transaction Reference</label>
+    <input id="paymentReference" placeholder="Enter transaction reference after payment">
+   </div>
+
+   <div class="form-group">
+    <label>Additional Note (optional)</label>
+    <textarea id="customerNote" placeholder="Any additional delivery or order instructions"></textarea>
+   </div>
+
+   <div id="orderMessage"></div>
+
+   <button type="submit" class="btn btn-gold" style="width:100%" id="submitOrder">
+    CONFIRM MY ORDER
+   </button>
   </form>
  </div>
 </div>
@@ -197,13 +246,24 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const WHATSAPP="15814047620";
 const PAYMENT_NUMBER="0501101288";
 const PAYMENT_NAME="Joycelyn Obeng";
-let products=[],cart=[],selectedCategory="All",country="GH",galleryPhotos=[],galleryIndex=0;
+
+let products=[];
+let selectedProduct=null;
+let country="GH";
+let galleryPhotos=[];
+let galleryIndex=0;
 
 const categories=["All","Imported Snooker Tables","Complete Table Sets","Snooker Tables","Cues","Ball Sets"];
+
 $("year").textContent=new Date().getFullYear();
 
 function $(id){return document.getElementById(id)}
-function escapeHTML(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]))}
+
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+ }[c]));
+}
 
 function savedCategory(product){
  const description=String(product.description||"");
@@ -211,17 +271,27 @@ function savedCategory(product){
  if(marker)return marker[1].trim();
  return String(product.category||product.category_name||product.product_category||"").trim();
 }
+
 function cleanDescription(description){
  return String(description||"").replace(/\[\[SHOP_CATEGORY:[^\]]+\]\]\s*/i,"").trim();
 }
+
 function productText(product){
- return [product.name||"",cleanDescription(product.description),product.category||"",product.category_name||"",product.product_category||"",savedCategory(product)].join(" ").toLowerCase();
+ return [
+  product.name||"",
+  cleanDescription(product.description),
+  product.category||"",
+  product.category_name||"",
+  product.product_category||"",
+  savedCategory(product)
+ ].join(" ").toLowerCase();
 }
 
 function categoryFor(product){
  const chosen=savedCategory(product);
  if(chosen&&categories.includes(chosen))return chosen;
  const text=productText(product);
+
  if(/\bimported\b|\bforeign made\b|\bmade abroad\b/.test(text)&&/\b(table|snooker table|pool table)\b/.test(text))return"Imported Snooker Tables";
  if(/complete table set|complete set|table bundle|snooker bundle/.test(text))return"Complete Table Sets";
  if(/\b(bundle|starter pack|family pack|premium pack)\b/.test(text))return"Complete Table Sets";
@@ -231,23 +301,36 @@ function categoryFor(product){
  return null;
 }
 
-/* Only categories with active shop sections are shown */
+let selectedCategory="All";
+
 function renderCategories(){
- $("categories").innerHTML=categories.map(c=>`<button class="category ${selectedCategory===c?"active":""}" onclick="selectCategory('${c}')">${c}</button>`).join("");
+ $("categories").innerHTML=categories.map(c=>
+  `<button class="category ${selectedCategory===c?"active":""}" onclick="selectCategory('${c}')">${c}</button>`
+ ).join("");
 }
-function updateListingHeading(){$("listingHeading").textContent=selectedCategory==="All"?"All Products":selectedCategory}
+
+function updateListingHeading(){
+ $("listingHeading").textContent=selectedCategory==="All"?"All Products":selectedCategory;
+}
 
 function money(amount){
  const n=Number(amount||0);
- return country==="NG"?"₦"+n.toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2}):
- "GH₵"+n.toLocaleString("en-GH",{minimumFractionDigits:2,maximumFractionDigits:2});
+ return country==="NG"
+  ?"₦"+n.toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2})
+  :"GH₵"+n.toLocaleString("en-GH",{minimumFractionDigits:2,maximumFractionDigits:2});
 }
-function productPrice(p){return Number(country==="NG"?p.ng_price:p.gh_price)||0}
+
+function productPrice(p){
+ return Number(country==="NG"?p.ng_price:p.gh_price)||0;
+}
 
 function getPhotos(product){
  if(!product.image_url)return[];
  return String(product.image_url).split("|").map(x=>x.trim()).filter(url=>{
-  try{const u=new URL(url);return u.protocol==="https:"||u.protocol==="http:"}catch(e){return false}
+  try{
+   const u=new URL(url);
+   return u.protocol==="https:"||u.protocol==="http:";
+  }catch(e){return false}
  });
 }
 
@@ -255,11 +338,12 @@ function matchesStyle(product,style){
  if(style==="all")return true;
  const t=productText(product);
  const patterns={
-  green:/\bgreen\b/,blue:/\bblue\b/,red:/\bred\b/,black:/\bblack\b/,brown:/\bbrown\b/,
-  purple:/\bpurple\b/,burgundy:/\bburgundy\b/,grey:/\bgrey\b|\bgray\b/,
-  wood:/\bwooden\b|\bwood\b|\bwalnut\b/,gold:/\bgold\b|\bluxury\b|\bpremium\b/,
-  compact:/\bcompact\b|\bhome\b|\bsmall\b/,"7ft":/\b7\s*ft\b|\b7ft\b/,
-  "8ft":/\b8\s*ft\b|\b8ft\b/,"9ft":/\b9\s*ft\b|\b9ft\b/
+  green:/\bgreen\b/,blue:/\bblue\b/,red:/\bred\b/,black:/\bblack\b/,
+  brown:/\bbrown\b/,purple:/\bpurple\b/,burgundy:/\bburgundy\b/,
+  grey:/\bgrey\b|\bgray\b/,wood:/\bwooden\b|\bwood\b|\bwalnut\b/,
+  gold:/\bgold\b|\bluxury\b|\bpremium\b/,compact:/\bcompact\b|\bhome\b|\bsmall\b/,
+  "7ft":/\b7\s*ft\b|\b7ft\b/,"8ft":/\b8\s*ft\b|\b8ft\b/,
+  "9ft":/\b9\s*ft\b|\b9ft\b/
  };
  return patterns[style]?patterns[style].test(t):true;
 }
@@ -267,137 +351,231 @@ function matchesStyle(product,style){
 async function loadProducts(){
  $("products").innerHTML='<div class="empty">Loading products...</div>';
  try{
-  const {data,error}=await db.rpc("get_shop_products");if(error)throw error;
+  const {data,error}=await db.rpc("get_shop_products");
+  if(error)throw error;
   products=Array.isArray(data)?data:[];
-  renderCategories();renderProducts();
+  renderCategories();
+  renderProducts();
  }catch(e){
   console.error("Product loading error:",e);
   $("products").innerHTML='<div class="empty">We could not load products right now. Please refresh the page or contact customer support.</div>';
   $("productTotal").textContent="Products unavailable";
  }
 }
+
 function selectCategory(category){
- selectedCategory=category;renderCategories();renderProducts();
+ selectedCategory=category;
+ renderCategories();
+ renderProducts();
  $("listingHeading").scrollIntoView({behavior:"smooth",block:"start"});
 }
 
 function renderProducts(){
- const search=$("search").value.toLowerCase().trim(),sort=$("sort").value,style=$("styleFilter").value;
+ const search=$("search").value.toLowerCase().trim();
+ const sort=$("sort").value;
+ const style=$("styleFilter").value;
+
  let list=products.filter(p=>{
   const searchMatch=productText(p).includes(search);
   const categoryMatch=selectedCategory==="All"||categoryFor(p)===selectedCategory;
   return searchMatch&&categoryMatch&&matchesStyle(p,style);
  });
+
  if(sort==="low")list.sort((a,b)=>productPrice(a)-productPrice(b));
  if(sort==="high")list.sort((a,b)=>productPrice(b)-productPrice(a));
  if(sort==="name")list.sort((a,b)=>(a.name||"").localeCompare(b.name||""));
- $("productTotal").textContent=list.length+" products";updateListingHeading();
- if(!list.length){$("products").innerHTML='<div class="empty">No products found. Try changing your search or filters, or check back for new products.</div>';return}
+
+ $("productTotal").textContent=list.length+" products";
+ updateListingHeading();
+
+ if(!list.length){
+  $("products").innerHTML='<div class="empty">No products found. Try changing your search or filters, or check back for new products.</div>';
+  return;
+ }
+
  $("products").innerHTML=list.map(p=>{
-  const photos=getPhotos(p),first=photos[0]||"",count=photos.length,safeId=JSON.stringify(String(p.id));
-  const image=first?`<img src="${escapeHTML(first)}" alt="${escapeHTML(p.name)}" loading="lazy" onerror="this.style.display='none'">`:
-   `<div style="height:100%;display:flex;align-items:center;justify-content:center;color:#718078">Photo coming soon</div>`;
-  return `<article class="product"><div class="product-image">${image}${count?`<span class="photo-count">▧ ${count} photo${count===1?"":"s"}</span>`:""}</div>
-  <div class="product-info"><h3>${escapeHTML(p.name)}</h3><p>${escapeHTML(cleanDescription(p.description)||"Quality snooker product. Contact us for more information.")}</p>
-  <div class="price">${money(productPrice(p))}</div><div class="product-actions">
-  ${count?`<button class="view-btn" onclick='openGallery(${safeId})'>VIEW PHOTOS</button>`:""}
-  <button class="order-btn" onclick='addToCart(${safeId})'>ORDER NOW</button></div></div></article>`;
+  const photos=getPhotos(p);
+  const first=photos[0]||"";
+  const count=photos.length;
+  const safeId=JSON.stringify(String(p.id));
+
+  const image=first
+   ?`<img src="${escapeHTML(first)}" alt="${escapeHTML(p.name)}" loading="lazy" onerror="this.style.display='none'">`
+   :`<div style="height:100%;display:flex;align-items:center;justify-content:center;color:#718078">Photo coming soon</div>`;
+
+  return `
+   <article class="product">
+    <div class="product-image">
+     ${image}
+     ${count?`<span class="photo-count">▧ ${count} photo${count===1?"":"s"}</span>`:""}
+    </div>
+    <div class="product-info">
+     <h3>${escapeHTML(p.name)}</h3>
+     <p>${escapeHTML(cleanDescription(p.description)||"Quality snooker product. Contact us for more information.")}</p>
+     <div class="price">${money(productPrice(p))}</div>
+     <div class="product-actions">
+      ${count?`<button class="view-btn" onclick='openGallery(${safeId})'>VIEW PHOTOS</button>`:""}
+      <button class="order-btn" onclick='openOrderForm(${safeId})'>ORDER NOW</button>
+     </div>
+    </div>
+   </article>
+  `;
  }).join("");
 }
+
+/* GALLERY */
 
 function openGallery(id){
- const p=products.find(x=>String(x.id)===String(id));if(!p)return;
- galleryPhotos=getPhotos(p);if(!galleryPhotos.length)return;
- galleryIndex=0;$("galleryTitle").textContent=p.name;showGalleryPhoto();$("galleryModal").classList.add("show");
+ const p=products.find(x=>String(x.id)===String(id));
+ if(!p)return;
+ galleryPhotos=getPhotos(p);
+ if(!galleryPhotos.length)return;
+ galleryIndex=0;
+ $("galleryTitle").textContent=p.name;
+ showGalleryPhoto();
+ $("galleryModal").classList.add("show");
 }
+
 function showGalleryPhoto(){
- $("galleryMain").src=galleryPhotos[galleryIndex];$("galleryMain").alt="Product photo "+(galleryIndex+1);
+ $("galleryMain").src=galleryPhotos[galleryIndex];
+ $("galleryMain").alt="Product photo "+(galleryIndex+1);
  $("galleryPosition").textContent=(galleryIndex+1)+" / "+galleryPhotos.length;
- $("galleryThumbs").innerHTML=galleryPhotos.map((photo,i)=>`<img src="${escapeHTML(photo)}" class="${i===galleryIndex?"selected":""}" onclick="selectGalleryPhoto(${i})" alt="Photo ${i+1}">`).join("");
-}
-function selectGalleryPhoto(i){galleryIndex=i;showGalleryPhoto()}
-function movePhoto(direction){if(!galleryPhotos.length)return;galleryIndex=(galleryIndex+direction+galleryPhotos.length)%galleryPhotos.length;showGalleryPhoto()}
 
-function addToCart(id){
- const p=products.find(x=>String(x.id)===String(id));if(!p)return;
- const existing=cart.find(x=>String(x.id)===String(id));
- if(existing)existing.quantity++;else cart.push({id:p.id,quantity:1});
- updateCart();alert(p.name+" added to your order!");
-}
-function updateCart(){$("cartCount").textContent=cart.reduce((s,x)=>s+x.quantity,0)}
-function cartTotal(){
- return cart.reduce((sum,item)=>{
-  const p=products.find(x=>String(x.id)===String(item.id));
-  return sum+(p?productPrice(p)*item.quantity:0);
- },0);
-}
-function openCart(){renderCart();$("cartModal").classList.add("show")}
-function renderCart(){
- if(!cart.length)$("cartItems").innerHTML='<div class="empty">Your cart is empty.</div>';
- else $("cartItems").innerHTML=cart.map(item=>{
-  const p=products.find(x=>String(x.id)===String(item.id));if(!p)return"";
-  const id=JSON.stringify(String(item.id));
-  return `<div class="cart-row"><div><strong>${escapeHTML(p.name)}</strong><small>${money(productPrice(p))} each</small></div>
-  <div class="quantity"><button onclick='changeQuantity(${id},-1)'>−</button><strong>${item.quantity}</strong><button onclick='changeQuantity(${id},1)'>+</button></div></div>`;
- }).join("");
- $("cartTotal").textContent="Total: "+money(cartTotal());
-}
-function changeQuantity(id,change){
- const item=cart.find(x=>String(x.id)===String(id));if(!item)return;
- item.quantity+=change;if(item.quantity<=0)cart=cart.filter(x=>String(x.id)!==String(id));
- updateCart();renderCart();
+ $("galleryThumbs").innerHTML=galleryPhotos.map((photo,i)=>
+  `<img src="${escapeHTML(photo)}" class="${i===galleryIndex?"selected":""}" onclick="selectGalleryPhoto(${i})" alt="Photo ${i+1}">`
+ ).join("");
 }
 
-function openCheckout(){
- if(!cart.length){alert("Please select a product first.");return}
- closeModal("cartModal");
+function selectGalleryPhoto(i){
+ galleryIndex=i;
+ showGalleryPhoto();
+}
+
+function movePhoto(direction){
+ if(!galleryPhotos.length)return;
+ galleryIndex=(galleryIndex+direction+galleryPhotos.length)%galleryPhotos.length;
+ showGalleryPhoto();
+}
+
+/* DIRECT ORDER PROCESS */
+
+function openOrderForm(id){
+ const p=products.find(x=>String(x.id)===String(id));
+ if(!p)return;
+
+ selectedProduct=p;
+
+ $("orderForm").reset();
+ $("orderQuantity").value=1;
+ $("orderMessage").innerHTML="";
+ $("submitOrder").disabled=false;
+ $("submitOrder").textContent="CONFIRM MY ORDER";
+
  $("deliveryCountry").value=country==="NG"?"Nigeria":"Ghana";
- renderCheckoutSummary();$("checkoutModal").classList.add("show");updatePaymentInstructions();
+
+ $("orderModal").classList.add("show");
+
+ updateOrderSummary();
+ updatePaymentInstructions();
+
+ $("orderModal").querySelector(".modal-box").scrollTop=0;
 }
-function renderCheckoutSummary(){
- $("checkoutSummary").innerHTML=cart.map(item=>{
-  const p=products.find(x=>String(x.id)===String(item.id));if(!p)return"";
-  return `<div class="cart-row"><span>${escapeHTML(p.name)} × ${item.quantity}</span><strong>${money(productPrice(p)*item.quantity)}</strong></div>`;
- }).join("");
- $("checkoutTotal").textContent="Order total: "+money(cartTotal());
+
+function updateOrderSummary(){
+ if(!selectedProduct)return;
+
+ let quantity=Math.floor(Number($("orderQuantity").value)||1);
+ if(quantity<1)quantity=1;
+ if(quantity>100)quantity=100;
+
+ const unitPrice=productPrice(selectedProduct);
+ const total=unitPrice*quantity;
+
+ $("orderSummary").innerHTML=`
+  <strong>Selected Product</strong><br>
+  ${escapeHTML(selectedProduct.name)}<br>
+  Unit price: <strong>${money(unitPrice)}</strong><br>
+  Quantity: <strong>${quantity}</strong>
+  <div class="order-total">Total: ${money(total)}</div>
+ `;
 }
+
 function checkoutCountryChanged(){
  country=$("deliveryCountry").value==="Nigeria"?"NG":"GH";
- $("country").value=country;renderProducts();
- renderCheckoutSummary();updatePaymentInstructions();
+ $("country").value=country;
+ renderProducts();
+ updateOrderSummary();
+ updatePaymentInstructions();
 }
 
 function updatePaymentInstructions(){
- const deliveryCountry=$("deliveryCountry").value,method=$("paymentMethod"),box=$("paymentInstructions");
+ const deliveryCountry=$("deliveryCountry").value;
+ const method=$("paymentMethod");
+ const box=$("paymentInstructions");
+
  if(deliveryCountry==="Nigeria"){
-  method.value="Contact for payment instructions";
   method.innerHTML='<option value="Contact for payment instructions">Contact for payment instructions</option>';
-  box.innerHTML=`<strong>Payment instructions for Nigeria</strong><br>Please contact our support team on <a href="https://wa.me/${WHATSAPP}" target="_blank" rel="noopener">WhatsApp</a> to confirm the available payment instructions before sending money. Do not send money to an unconfirmed account.`;
+  method.value="Contact for payment instructions";
+
+  box.innerHTML=`
+   <strong>Payment instructions for Nigeria</strong><br>
+   Please contact our support team on
+   <a href="https://wa.me/${WHATSAPP}" target="_blank" rel="noopener">WhatsApp</a>
+   to confirm the available payment instructions before sending money.
+   Do not send money to an unconfirmed account.
+  `;
  }else{
   method.innerHTML='<option value="Telecel Cash">Telecel Cash</option>';
   method.value="Telecel Cash";
-  box.innerHTML=`<strong>Telecel Cash payment details</strong><br>Number: <strong>${PAYMENT_NUMBER}</strong><br>Account name: <strong>${PAYMENT_NAME}</strong><br><br>Please make payment and enter your transaction reference below. Your payment will be checked and approved manually by our admin.`;
+
+  box.innerHTML=`
+   <strong>Telecel Cash payment details</strong><br>
+   Number: <strong>${PAYMENT_NUMBER}</strong><br>
+   Account name: <strong>${PAYMENT_NAME}</strong><br><br>
+   Please make payment and enter your transaction reference below.
+   Your payment will be checked and approved manually by our admin.
+  `;
  }
 }
 
-$("checkoutForm").addEventListener("submit",async function(event){
+function showOrderMessage(message,type){
+ const box=$("orderMessage");
+ box.className="status "+(type==="error"?"error":"");
+ box.textContent=message;
+}
+
+/* SAVE ORDER TO SUPABASE */
+
+$("orderForm").addEventListener("submit",async function(event){
  event.preventDefault();
- if(!cart.length){showCheckoutMessage("Your cart is empty.","error");return}
- const button=$("submitOrder");button.disabled=true;button.textContent="SUBMITTING...";
+
+ if(!selectedProduct){
+  showOrderMessage("Please select a product first.","error");
+  return;
+ }
+
+ const quantity=Math.floor(Number($("orderQuantity").value)||0);
+
+ if(quantity<1||quantity>100){
+  showOrderMessage("Please enter a valid quantity between 1 and 100.","error");
+  return;
+ }
+
+ const button=$("submitOrder");
+ button.disabled=true;
+ button.textContent="SUBMITTING ORDER...";
+
  const deliveryCountry=$("deliveryCountry").value;
  const currency=deliveryCountry==="Nigeria"?"NGN":"GHS";
- const total=cartTotal();
- const productNames=cart.map(item=>{
-  const p=products.find(x=>String(x.id)===String(item.id));
-  return p?`${p.name} x ${item.quantity}`:"";
- }).filter(Boolean).join(", ");
+ const total=productPrice(selectedProduct)*quantity;
+
  const order={
   user_id:null,
   customer_name:$("customerName").value.trim(),
   customer_phone:$("customerPhone").value.trim(),
   customer_email:$("customerEmail").value.trim(),
-  product_name:productNames,
-  quantity:cart.reduce((s,x)=>s+x.quantity,0),
+  product_name:selectedProduct.name,
+  quantity:quantity,
   total_amount:total,
   payment_method:$("paymentMethod").value,
   payment_reference:$("paymentReference").value.trim(),
@@ -406,33 +584,68 @@ $("checkoutForm").addEventListener("submit",async function(event){
   country:deliveryCountry,
   currency:currency,
   delivery_region:$("deliveryRegion").value.trim(),
+  delivery_city:$("deliveryCity").value.trim(),
   delivery_address:$("deliveryAddress").value.trim(),
   customer_note:$("customerNote").value.trim()
  };
+
  try{
-  const {error}=await db.from("orders").insert([order]);if(error)throw error;
-  cart=[];updateCart();closeModal("checkoutModal");$("checkoutForm").reset();
-  country="GH";$("country").value="GH";
-  alert("Your order has been submitted successfully! Your order and payment are pending admin review. Thank you for shopping with SNOOKER SHOP.");
-  const message=encodeURIComponent("Hello SNOOKER SHOP, I have submitted an order. Please help me confirm the next steps.");
+  const {error}=await db.from("orders").insert([order]);
+  if(error)throw error;
+
+  const customerName=order.customer_name;
+  const productName=order.product_name;
+
+  closeModal("orderModal");
+  $("orderForm").reset();
+  selectedProduct=null;
+
+  alert(
+   "Your order has been submitted successfully, "+customerName+"!\n\n"+
+   "Product: "+productName+"\n\n"+
+   "Your order and payment are pending admin review. Thank you for shopping with SNOOKER SHOP."
+  );
+
+  const message=encodeURIComponent(
+   "Hello SNOOKER SHOP, I have submitted an order for "+productName+
+   ". My name is "+customerName+". Please help me confirm the next steps."
+  );
+
   window.open("https://wa.me/"+WHATSAPP+"?text="+message,"_blank");
+
  }catch(e){
   console.error("Order submission error:",e);
-  showCheckoutMessage("We could not submit your order: "+(e.message||"Please try again."),"error");
- }finally{button.disabled=false;button.textContent="SUBMIT ORDER"}
+  showOrderMessage(
+   "We could not submit your order: "+(e.message||"Please try again."),
+   "error"
+  );
+ }finally{
+  button.disabled=false;
+  button.textContent="CONFIRM MY ORDER";
+ }
 });
-function showCheckoutMessage(message,type){const a=$("checkoutMessage");a.className="status "+(type==="error"?"error":"");a.textContent=message}
 
-function closeModal(id){$(id).classList.remove("show")}
-function outsideClose(event,id){if(event.target.id===id)closeModal(id)}
+/* COUNTRY SELECTION */
 
 function changeCountry(){
- country=$("country").value;renderProducts();
- if($("cartModal").classList.contains("show"))renderCart();
- if($("checkoutModal").classList.contains("show")){
+ country=$("country").value;
+ renderProducts();
+
+ if($("orderModal").classList.contains("show")){
   $("deliveryCountry").value=country==="NG"?"Nigeria":"Ghana";
-  updatePaymentInstructions();renderCheckoutSummary();
+  updateOrderSummary();
+  updatePaymentInstructions();
  }
+}
+
+/* MODAL CONTROLS */
+
+function closeModal(id){
+ $(id).classList.remove("show");
+}
+
+function outsideClose(event,id){
+ if(event.target.id===id)closeModal(id);
 }
 
 renderCategories();
